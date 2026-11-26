@@ -197,6 +197,58 @@ a { color: var(--green); }
              wordBob 3.6s ease-in-out infinite;
   animation-delay: var(--d, 0s), calc(var(--d, 0s) + 1.6s);
 }
+
+/* --- kid doodles hugging the tagline words: twinkling sparkles before
+   "Segregation", a spinning recycle loop before "Behaviour", a pulsing
+   star burst after "good." — plus crayon marker swipes under the two
+   key words. All sized in em so they grow and shrink with the type. --- */
+.hero-tagline .w-hl { position: relative; }
+.t-doodle { position: absolute; pointer-events: none; }
+.hl-mark {
+  position: absolute; left: 1%; bottom: -0.18em;
+  width: 98%; height: 0.36em;
+  overflow: visible; pointer-events: none;
+}
+.hl-mark path {
+  fill: none; stroke: #ffc107; stroke-width: 5; stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  transform: scaleX(0); transform-origin: 0 50%;
+  animation: markDraw 0.5s cubic-bezier(0.3, 1.2, 0.4, 1) forwards;
+  animation-delay: calc(var(--d, 0s) + 0.45s);
+}
+.hl-mark .mk2 {
+  stroke: rgba(255, 193, 7, 0.5); stroke-width: 3.6;
+  animation-delay: calc(var(--d, 0s) + 0.62s);
+}
+@keyframes markDraw { to { transform: scaleX(1); } }
+
+.d-sparks { width: 1.8em; height: auto; left: -1.65em; top: -0.55em;
+            animation: doodleTilt 3.8s ease-in-out infinite alternate; }
+.d-sparks .sp { fill: #ffc107; transform-box: fill-box; transform-origin: center;
+                animation: sparkTwinkle 2.1s ease-in-out infinite; }
+.d-sparks .s2 { fill: #ffd54f; animation-delay: 0.55s; }
+.d-sparks .s3 { fill: #ffe082; animation-delay: 1.15s; }
+
+/* the leaf sprig only tilts gently so it stays readable at tagline size */
+.d-leaf { width: 1.3em; height: 1.3em; left: -1.5em; top: 0.02em;
+          animation: doodleTilt 4.2s ease-in-out infinite alternate-reverse; }
+.d-leaf .stem { fill: none; stroke: #2e7d32; stroke-width: 3.2; stroke-linecap: round; }
+.d-leaf .leaf { fill: #8bc34a; stroke: #2e7d32; stroke-width: 2.4; stroke-linejoin: round; }
+
+.d-burst { width: 1.15em; height: 1.15em; right: -1.4em; top: -0.42em;
+           animation: burstPulse 2.6s ease-in-out infinite; }
+.d-burst path { fill: none; stroke: #ffc107; stroke-width: 3.4; stroke-linecap: round; }
+.d-burst .dot { fill: #ffd54f; stroke: none; }
+
+@keyframes sparkTwinkle {
+  0%, 100% { transform: scale(0.55); opacity: 0.45; }
+  50%      { transform: scale(1.12); opacity: 1; }
+}
+@keyframes doodleTilt { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes burstPulse {
+  0%, 100% { transform: scale(0.78); opacity: 0.7; }
+  50%      { transform: scale(1.08); opacity: 1; }
+}
 /* deep soft skirt so the big button always sits on calm, readable ground */
 .hero::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 44%;
@@ -1295,6 +1347,11 @@ input::placeholder { color: #a9b598; }
     text-align: center;
     margin-top: clamp(8px, 1.6vh, 18px);
   }
+  /* on the phone the tagline nearly fills the width — tuck the doodles
+     closer to the words so they never poke past the screen edge */
+  .hm-tagline .d-sparks { width: 1.4em; left: -1.25em; }
+  .hm-tagline .d-leaf { width: 1.05em; height: 1.05em; left: -1.22em; }
+  .hm-tagline .d-burst { width: 0.95em; height: 0.95em; right: -1.1em; }
   /* a soft rounded seat for the buttons, so the CTA reads as one unit
      instead of pasted over the trash bag */
   .hero-bottom::before {
@@ -1340,6 +1397,7 @@ input::placeholder { color: #a9b598; }
   .bin-lid, .spark, .toss-check,
   .form-status.ok, .form-status.error, .btn, .btn-primary,
   .btn-gold, .btn-ghost, .hero-logo, .hero-tagline .w,
+  .t-doodle, .hero-tagline .hl-mark, .hero-tagline .hl-mark path,
   .footer-links a, .badge-panel.ready #dl-png {
     animation: none !important;
     transition: none !important;
