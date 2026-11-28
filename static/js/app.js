@@ -874,7 +874,7 @@
 
   // ------------------------------------------------------------- mission deck
   // On phones the How to Play trail becomes a FULL-SCREEN card player, one
-  // screen tall: five mascot "hello" cards open the story, then the five
+  // screen tall: three mascot "hello" cards open the story, then the five
   // mission cards continue it. The stage PINS to the screen and page scroll
   // flips the cards — one step of scroll per card, so the story can't be
   // scrolled past by accident any more. Swiping (or the arrows / dots / a

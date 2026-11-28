@@ -361,16 +361,25 @@
         </svg>
       </div>
       <div class="wrap">
-        <p class="eyebrow reveal">🌱 Your five missions</p>
-        <h2 class="reveal">How to Play</h2>
+        <div class="win-banner reveal">
+          <!-- peek-boy / peek-girl are the left / right slots: Zuri (left)
+               presents the board with her open arms, Kito (right) muses -->
+          <img class="win-peek peek-boy" src="/img/char-zuri.webp" width="640" height="443"
+               alt="" aria-hidden="true" loading="lazy"/>
+          <img class="win-peek peek-girl" src="/img/char-kito.webp" width="547" height="640"
+               alt="" aria-hidden="true" loading="lazy"/>
+          <div class="win-board">
+            <p class="eyebrow">🌱 Your five missions</p>
+            <h2>How to Play</h2>
+          </div>
+        </div>
         <p class="lead reveal">
           One small mission every day. By Friday you are a recycling hero!
         </p>
 
-        <!-- phones: the deck-stage is the full-screen card player — five
+        <!-- phones: the deck-stage is the full-screen card player — three
              chat cards open the story (Ranger Kid the girl introduces the
-             team, Deputy Eco the helper continues, both invite you, Ranger
-             Kito wonders how to play, Ranger Zuri presents the trail),
+             team, Deputy Eco the helper continues, then both invite you),
              then the five mission cards continue it. The stage PINS to the
              screen inside .deck-pin and page scroll flips the cards (the
              deck script glides the page whenever a swipe or tap flips one),
@@ -419,32 +428,6 @@
               <h3>Join the Team!</h3>
               <p>Say YES and we'll show you your five missions. Finish them all to earn your Climate Champion badge!</p>
               <p class="intro-cta-row"><a class="btn btn-gold btn-lg intro-cta" data-eyes data-voice="yes" href="#mission-1">YES! I'm in!&nbsp;▶</a></p>
-            </div>
-          </li>
-
-          <li class="stop intro i4 reveal">
-            <span class="stop-num" aria-hidden="true">🤔</span>
-            <div class="intro-frame">
-              <img class="stop-art" src="/img/char-kito.webp" width="640" height="640"
-                   alt="Ranger Kito — a boy ranger in a green hat and backpack thinking hard, finger on his chin, with a question-mark thought bubble" loading="lazy"/>
-            </div>
-            <div class="stop-body">
-              <span class="speaker s-dep">Ranger Kito</span>
-              <h3>Wait… How Do We Play?</h3>
-              <p>Build, place, label, check… there's so much to remember! Where do we even start?</p>
-            </div>
-          </li>
-
-          <li class="stop intro i5 reveal">
-            <span class="stop-num" aria-hidden="true">🗺️</span>
-            <div class="intro-frame">
-              <img class="stop-art" src="/img/char-zuri.webp" width="640" height="640"
-                   alt="Ranger Zuri — a girl ranger with afro puffs and a light-blue bow presenting the mission trail ahead" loading="lazy"/>
-            </div>
-            <div class="stop-body">
-              <span class="speaker s-kid">Ranger Zuri</span>
-              <h3>One Mission a Day!</h3>
-              <p>Easy, Ranger Kito — follow me down the trail! One small mission every day, and by Friday you're a hero!</p>
             </div>
           </li>
 
@@ -521,8 +504,16 @@
     <!-- ================= MEET THE FRIENDS ================= -->
     <section class="section friends-section" id="friends">
       <div class="wrap">
-        <p class="eyebrow reveal">🌿 Say hello!</p>
-        <h2 class="reveal">Meet the Eco Rangers!</h2>
+        <div class="win-banner reveal">
+          <img class="win-peek peek-boy" src="/img/char-zuri.webp" width="640" height="443"
+               alt="" aria-hidden="true" loading="lazy"/>
+          <img class="win-peek peek-girl" src="/img/char-kito.webp" width="547" height="640"
+               alt="" aria-hidden="true" loading="lazy"/>
+          <div class="win-board">
+            <p class="eyebrow">🌿 Say hello!</p>
+            <h2>Meet the Eco Rangers!</h2>
+          </div>
+        </div>
         <p class="lead reveal">These are the friends you will meet on your mission.</p>
 
         <div class="friend-grid">
@@ -552,20 +543,6 @@
                  alt="The Trash Busters: a happy grey trash bag and a cheerful plastic bottle" loading="lazy"/>
             <h3>The Trash Busters</h3>
             <p>“Leaky bag? Sticky bottle? Keep them out of nature!”</p>
-          </article>
-
-          <article class="friend-card reveal">
-            <img src="/img/char-zuri.webp" width="640" height="640"
-                 alt="Ranger Zuri — a girl ranger with afro puffs and a blue bow, presenting the mission trail" loading="lazy"/>
-            <h3>Ranger Zuri</h3>
-            <p>“Follow me, Ranger — the mission trail starts here!”</p>
-          </article>
-
-          <article class="friend-card reveal">
-            <img src="/img/char-kito.webp" width="640" height="640"
-                 alt="Ranger Kito — a boy ranger thinking hard with a question-mark thought bubble" loading="lazy"/>
-            <h3>Ranger Kito</h3>
-            <p>“Hmm… which bin? I always figure it out!”</p>
           </article>
         </div>
       </div>
