@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Read the Comic! · Eco Rangers</title>
+  <meta name="description" content="Eco Rangers Comic, Episode 1 — The Big Bin Adventure. Read how the park got trashed, a hero was found (YOU!) and the five-day challenge was born."/>
+  <meta property="og:title" content="Eco Rangers Comic · Episode 1: The Big Bin Adventure"/>
+  <meta property="og:description" content="Three pages, twelve panels, five missions — read the origin story of the Eco Rangers."/>
+  <meta property="og:image" content="/img/comic-cover.webp"/>
+  <link rel="icon" type="image/png" href="/img/favicon.png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/styles.css"/>
+  <style>
+    /* ---- page header (this page has one; the one-pager does not) ---- */
+    .site-header {
+      position: sticky; top: 0; z-index: 50;
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+      padding: 10px 22px;
+      background: linear-gradient(120deg, var(--forest-deep), var(--forest) 70%);
+      box-shadow: 0 4px 18px rgba(16, 64, 26, 0.3);
+    }
+    .site-header .brand {
+      display: inline-flex; align-items: center; gap: 10px;
+      text-decoration: none;
+      font-family: var(--font-head); font-weight: 800; font-size: 1.15rem;
+      color: var(--cream); letter-spacing: 0.3px;
+    }
+    .site-header .brand img { height: 40px; width: auto; display: block; }
+    .site-nav {
+      margin-left: auto;
+      display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+    }
+    .site-nav a {
+      color: #dcedc8; text-decoration: none; font-weight: 700; font-size: 0.92rem;
+      padding: 7px 12px; border-radius: 999px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .site-nav a:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+    .site-nav a[aria-current="page"] {
+      background: var(--gold); color: var(--forest-deep);
+    }
+    .site-header .btn-nav { padding: 8px 16px; font-size: 0.92rem; }
+
+    /* ---- comic reader (page-scoped) ---- */
+    .comic-head { text-align: center; margin-bottom: 26px; }
+    .comic-head h1 { color: var(--forest); }
+    .comic-lead { max-width: 54ch; margin: 10px auto 0; font-size: 1.05rem; color: var(--ink-soft); }
+
+    .comic-stage {
+      display: flex; align-items: center; justify-content: center;
+      gap: 14px; max-width: 900px; margin: 0 auto;
+    }
+    .comic-frame {
+      flex: 1 1 auto; min-width: 0; max-width: 660px;
+      background: var(--paper);
+      border: 4px solid var(--forest);
+      border-radius: 18px;
+      box-shadow: 8px 8px 0 rgba(27, 94, 32, 0.16);
+      padding: 10px;
+      position: relative;
+    }
+    .comic-frame img {
+      display: block; width: 100%; height: auto;
+      border-radius: 10px; background: var(--cream);
+    }
+    .comic-nav {
+      flex: 0 0 auto;
+      width: 56px; height: 56px; border-radius: 50%;
+      border: 3px solid var(--forest);
+      background: var(--gold);
+      color: var(--forest);
+      font-family: var(--font-head); font-weight: 800; font-size: 1.5rem;
+      line-height: 1; cursor: pointer;
+      box-shadow: 0 4px 0 var(--forest);
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.12s ease;
+    }
+    .comic-nav:hover { transform: translateY(-2px); }
+    .comic-nav:active { transform: translateY(1px); }
+    .comic-nav[disabled] { opacity: 0.35; cursor: default; transform: none; }
+    .comic-nav svg { width: 22px; height: 22px; }
+    .comic-nav:focus-visible { outline: 3px dashed var(--forest); outline-offset: 3px; }
+
+    .comic-meter {
+      display: flex; align-items: center; justify-content: center;
+      gap: 12px; margin: 18px auto 6px;
+    }
+    .comic-dot {
+      width: 16px; height: 16px; border-radius: 50%;
+      border: 2.5px solid var(--forest);
+      background: var(--paper); padding: 0; cursor: pointer;
+    }
+    .comic-dot[aria-current="true"] { background: var(--gold); }
+    .comic-count {
+      font-family: var(--font-head); font-weight: 700;
+      color: var(--forest); font-size: 1rem; min-width: 5ch; text-align: center;
+    }
+    .comic-cta {
+      display: flex; flex-wrap: wrap; justify-content: center;
+      gap: 12px; margin-top: 22px;
+    }
+    .comic-note {
+      text-align: center; color: var(--ink-soft);
+      font-size: 0.95rem; margin: 12px auto 0; max-width: 52ch;
+    }
+    @media (max-width: 640px) {
+      .comic-stage { gap: 8px; }
+      .comic-nav { width: 44px; height: 44px; font-size: 1.2rem; }
+      .comic-nav svg { width: 17px; height: 17px; }
+    }
+
+    /* ---- tap-to-zoom lightbox: little screens read the panels up close ---- */
+    .comic-zoom {
+      position: fixed; inset: 0; z-index: 90;
+      display: none; align-items: center; justify-content: center;
+      background: rgba(16, 40, 22, 0.88);
+      padding: 18px; cursor: zoom-out;
+    }
+    .comic-zoom.open { display: flex; }
+    .comic-zoom img {
+      max-width: 100%; max-height: 100%;
+      border-radius: 8px; box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
+    }
+    .comic-zoom-close {
+      position: absolute; top: 12px; right: 12px;
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 3px solid var(--cream); background: transparent;
+      color: var(--cream); font-family: var(--font-head);
+      font-size: 1.3rem; line-height: 1; cursor: pointer;
+    }
+    .comic-zoom-hint {
+      position: absolute; bottom: 14px; left: 0; right: 0;
+      text-align: center; color: #dcedc8; font-size: 0.85rem; font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="site-header">
+    <a class="brand" href="/" aria-label="Eco Rangers home">
+      <img src="/img/logo.webp" alt="Eco Rangers logo: the smiling ranger girl looking right beside the stacked Eco Rangers wordmark" height="64"/>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/#missions">How to Play</a>
+      <a href="/#friends">Friends</a>
+      <a href="/#game">Board Game</a>
+      <a href="/#comic" aria-current="page">Comic</a>
+    </nav>
+    <a class="btn btn-gold btn-nav" href="/#log-in">Get Your Badge</a>
+  </header>
+
+  <main id="main">
+    <section class="section" id="comic-reader">
+      <div class="wrap">
+        <div class="comic-head">
+          <p class="eyebrow">★ Episode 1</p>
+          <h1>The Big Bin Adventure</h1>
+          <p class="comic-lead">
+            How did the Eco Rangers begin? One messy park, one brave ranger,
+            one hero the whole planet was waiting for&hellip; YOU! Read it page
+            by page &mdash; or grab the PDF for the fridge door.
+          </p>
+        </div>
+
+        <div class="comic-stage">
+          <button class="comic-nav" id="comic-prev" type="button" aria-label="Previous page">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M15.5 4.5 8 12l7.5 7.5" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <figure class="comic-frame" id="comic-frame">
+            <img id="comic-page" src="/img/comic-page-1.webp" width="1242" height="1754"
+                 alt="Comic page 1: the park gets trashed and the rangers decide to act"
+                 decoding="async"/>
+          </figure>
+
+          <button class="comic-nav" id="comic-next" type="button" aria-label="Next page">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M8.5 4.5 16 12l-7.5 7.5" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="comic-meter" role="tablist" aria-label="Comic pages">
+          <button class="comic-dot" type="button" data-page="0" aria-label="Page 1" aria-current="true"></button>
+          <button class="comic-dot" type="button" data-page="1" aria-label="Page 2"></button>
+          <button class="comic-dot" type="button" data-page="2" aria-label="Page 3"></button>
+          <span class="comic-count" id="comic-count">Page 1 of 3</span>
+        </div>
+        <p class="comic-note" style="margin-top:6px;">
+          Tap the page to read it up close&nbsp;🔍 — tap anywhere to come back.
+        </p>
+
+        <div class="comic-cta">
+          <a class="btn btn-gold btn-lg" href="/pdf/eco-rangers-comic.pdf"
+             download="Eco Rangers Comic - Episode 1.pdf">Download the comic PDF&nbsp;⬇</a>
+          <a class="btn btn-ghost btn-lg" href="index.html#missions">Take the 5-day challenge&nbsp;▶</a>
+        </div>
+        <p class="comic-note">
+          Three pages, twelve panels, five missions &mdash; and it ends with
+          YOUR badge. Print it, fold it, share it with your deputy!
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <img src="/img/logo.webp" alt="" height="88" class="footer-logo" aria-hidden="true"/>
+        <p class="footer-tag">Segregation at the source.<br/>Behaviour change for good.</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <h4>Jump to</h4>
+        <a href="/#missions">How to Play</a>
+        <a href="/#friends">Meet the Friends</a>
+        <a href="/#game">Board Game</a>
+        <a href="/#comic">Comic</a>
+        <a href="/#log-in">Get Your Badge</a>
+      </nav>
+      <div class="footer-note">
+        <h4>Good to know</h4>
+        <p>A fun, safe place for young rangers — no ads, no tracking, just recycling.</p>
+        <p class="footer-copy">© 2026 Eco Rangers · The 5-Day Recycling Challenge</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- tap-to-zoom lightbox: the whole A4 page, pinch-zoomable -->
+  <div class="comic-zoom" id="comic-zoom" role="dialog" aria-modal="true" aria-label="Comic page, zoomed">
+    <button class="comic-zoom-close" id="comic-zoom-close" type="button" aria-label="Close zoom">&times;</button>
+    <img id="comic-zoom-img" src="/img/comic-page-1.webp" alt="" decoding="async"/>
+    <span class="comic-zoom-hint">Pinch or zoom with two fingers to read the panels</span>
+  </div>
+
+  <script>
+    // comic page turner: buttons, dots, arrow keys and swipes
+    (function () {
+      "use strict";
+      var TOTAL = 3, current = 0;
+      var img = document.getElementById("comic-page");
+      var count = document.getElementById("comic-count");
+      var prev = document.getElementById("comic-prev");
+      var next = document.getElementById("comic-next");
+      var dots = Array.prototype.slice.call(document.querySelectorAll(".comic-dot"));
+      var alts = [
+        "Comic page 1: Sunnybrook Park gets trashed overnight, and Ranger Kid and Deputy Eco decide the planet needs a hero",
+        "Comic page 2: the ranger points at YOU, and the five-day plan begins with the bin buddy",
+        "Comic page 3: mission days! Label, grown-up check, the proof selfie - and a new Climate Champion badge"
+      ];
+
+      function show(i) {
+        current = Math.max(0, Math.min(TOTAL - 1, i));
+        img.src = "/img/comic-page-" + (current + 1) + ".webp";
+        img.alt = alts[current];
+        count.textContent = "Page " + (current + 1) + " of " + TOTAL;
+        prev.disabled = current === 0;
+        next.disabled = current === TOTAL - 1;
+        dots.forEach(function (d, k) {
+          d.setAttribute("aria-current", k === current ? "true" : "false");
+        });
+        // the frame is the reading focus: move screen readers to the new page
+        document.getElementById("comic-frame").scrollIntoView({ block: "nearest" });
+      }
+
+      prev.addEventListener("click", function () { show(current - 1); });
+      next.addEventListener("click", function () { show(current + 1); });
+      dots.forEach(function (d) {
+        d.addEventListener("click", function () { show(parseInt(d.dataset.page, 10)); });
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowLeft") show(current - 1);
+        if (e.key === "ArrowRight") show(current + 1);
+      });
+      // swipe on the page itself for little thumbs
+      var x0 = null;
+      img.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+      img.addEventListener("touchend", function (e) {
+        if (x0 === null) return;
+        var dx = e.changedTouches[0].clientX - x0;
+        if (Math.abs(dx) > 40) show(current + (dx < 0 ? 1 : -1));
+        x0 = null;
+      }, { passive: true });
+
+      // tap-to-zoom lightbox: the frame image opens full size
+      var zoom = document.getElementById("comic-zoom");
+      var zoomImg = document.getElementById("comic-zoom-img");
+      img.style.cursor = "zoom-in";
+      img.addEventListener("click", function () {
+        zoomImg.src = img.src;
+        zoomImg.alt = img.alt;
+        zoom.classList.add("open");
+      });
+      function closeZoom() { zoom.classList.remove("open"); }
+      zoom.addEventListener("click", function (e) {
+        if (e.target === zoom || e.target.closest(".comic-zoom-close")) closeZoom();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeZoom();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -76,6 +76,8 @@ eco-rangers/
     ├── 404.html        # themed not-found page
     ├── css/styles.css  # kid edition: big type, bouncy animations (reduced-motion safe)
     ├── js/app.js       # stats + report + badge downloads + static-host demo mode
+    │                   #   + the phone-only flipping mission deck (swipe to turn)
+    ├── fonts/          # Baloo 2 variable woff2, self-hosted — the fun kids font
     └── img/            # poster hero, game logo, favicon, sample badge,
                         #   game cover, and the generated character artwork
                         #   (mascot, Binny, Snack Squad, Trash Busters, 5 day scenes)

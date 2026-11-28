@@ -28,6 +28,12 @@
   to = "/#log-in"
   status = 302
 
+# The comic reader is its own page; /comic is its pretty URL.
+[[redirects]]
+  from = "/comic"
+  to = "/comic.html"
+  status = 302
+
 [[headers]]
   for = "/*"
   [headers.values]
@@ -46,6 +52,11 @@
   for = "/css/*"
   [headers.values]
     Cache-Control = "public, max-age=3600"
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
 
 [[headers]]
   for = "/js/*"

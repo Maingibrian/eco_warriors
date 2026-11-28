@@ -13,6 +13,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="/css/styles.css"/>
+  <!-- the tagline face: preloaded so the words start rising the moment it lands -->
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/lilitaone-latin.woff2" crossorigin/>
   <!-- hero art starts loading immediately: the CSS background is discovered
        late, so preload it; the phone poster only preloads on small screens -->
   <link rel="preload" as="image" href="/img/hero-landscape.webp" fetchpriority="high"/>
@@ -67,16 +69,16 @@
         </div>
         <p class="hero-tagline">
           <span class="line">
-            <span class="w" style="--d:.45s">Segregation<svg class="t-doodle d-sparks" viewBox="0 0 46 42" aria-hidden="true"><path class="sp s1" d="M9 7c.9 4.9 3 7 7.9 7.9C12 15.8 9.9 17.9 9 22.8 8.1 17.9 6 15.8 1.1 14.9 6 14 8.1 11.9 9 7z"/><path class="sp s2" d="M33 3c.6 3.4 2.1 4.9 5.5 5.5-3.4.6-4.9 2.1-5.5 5.5-.6-3.4-2.1-4.9-5.5-5.5 3.4-.6 4.9-2.1 5.5-5.5z"/><path class="sp s3" d="M36 24c.5 2.8 1.7 4 4.5 4.5-2.8.5-4 1.7-4.5 4.5-.5-2.8-1.7-4-4.5-4.5 2.8-.5 4-1.7 4.5-4.5z"/></svg></span>
-            <span class="w" style="--d:.60s">at</span>
-            <span class="w" style="--d:.72s">the</span>
-            <span class="w w-hl" style="--d:.85s">source.<svg class="hl-mark" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9C20 4 38 11 55 7S86 10 97 6"/><path class="mk2" d="M7 12C25 8 45 13 63 10S89 12 95 9"/></svg></span>
+            <span class="w" style="--d:.40s">Segregation<svg class="t-doodle d-sparks" viewBox="0 0 46 42" aria-hidden="true"><path class="sp s1" d="M9 7c.9 4.9 3 7 7.9 7.9C12 15.8 9.9 17.9 9 22.8 8.1 17.9 6 15.8 1.1 14.9 6 14 8.1 11.9 9 7z"/><path class="sp s2" d="M33 3c.6 3.4 2.1 4.9 5.5 5.5-3.4.6-4.9 2.1-5.5 5.5-.6-3.4-2.1-4.9-5.5-5.5 3.4-.6 4.9-2.1 5.5-5.5z"/><path class="sp s3" d="M36 24c.5 2.8 1.7 4 4.5 4.5-2.8.5-4 1.7-4.5 4.5-.5-2.8-1.7-4-4.5-4.5 2.8-.5 4-1.7 4.5-4.5z"/></svg></span>
+            <span class="w" style="--d:.50s">at</span>
+            <span class="w" style="--d:.60s">the</span>
+            <span class="w w-hl" style="--d:.70s">source.<svg class="hl-mark" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9C20 4 38 11 55 7S86 10 97 6"/><path class="mk2" d="M7 12C25 8 45 13 63 10S89 12 95 9"/></svg></span>
           </span>
           <span class="line">
-            <span class="w" style="--d:1.10s">Behaviour<svg class="t-doodle d-leaf" viewBox="0 0 40 40" aria-hidden="true"><path class="stem" d="M8 34C14 26 22 20 33 8"/><path class="leaf" d="M31 9c-7-1-11 3-9.5 8 5.5 1.5 9.5-2.5 9.5-8z"/><path class="leaf" d="M22 18c-7 .5-9.5 5-7.5 9.5 5.5 1 9-3 7.5-9.5z"/></svg></span>
-            <span class="w" style="--d:1.22s">change</span>
-            <span class="w" style="--d:1.34s">for</span>
-            <span class="w w-hl" style="--d:1.46s">good.<svg class="hl-mark" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9C20 4 38 11 55 7S86 10 97 6"/><path class="mk2" d="M7 12C25 8 45 13 63 10S89 12 95 9"/></svg><svg class="t-doodle d-burst" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 3v8M22 33v8M3 22h8M33 22h8M9.1 9.1l5.7 5.7M29.2 29.2l5.7 5.7M34.9 9.1l-5.7 5.7M14.8 29.2l-5.7 5.7"/><circle class="dot" cx="22" cy="22" r="4.2"/></svg></span>
+            <span class="w" style="--d:.92s">Behaviour<svg class="t-doodle d-leaf" viewBox="0 0 40 40" aria-hidden="true"><path class="stem" d="M8 34C14 26 22 20 33 8"/><path class="leaf" d="M31 9c-7-1-11 3-9.5 8 5.5 1.5 9.5-2.5 9.5-8z"/><path class="leaf" d="M22 18c-7 .5-9.5 5-7.5 9.5 5.5 1 9-3 7.5-9.5z"/></svg></span>
+            <span class="w" style="--d:1.02s">change</span>
+            <span class="w" style="--d:1.12s">for</span>
+            <span class="w w-hl" style="--d:1.22s">good.<svg class="hl-mark" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9C20 4 38 11 55 7S86 10 97 6"/><path class="mk2" d="M7 12C25 8 45 13 63 10S89 12 95 9"/></svg><svg class="t-doodle d-burst" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 3v8M22 33v8M3 22h8M33 22h8M9.1 9.1l5.7 5.7M29.2 29.2l5.7 5.7M34.9 9.1l-5.7 5.7M14.8 29.2l-5.7 5.7"/><circle class="dot" cx="22" cy="22" r="4.2"/></svg></span>
           </span>
         </p>
       </div>
@@ -124,22 +126,22 @@
           </div>
           <p class="hero-tagline hm-tagline">
             <span class="line">
-              <span class="w" style="--d:.45s">Segregation<svg class="t-doodle d-sparks" viewBox="0 0 46 42" aria-hidden="true"><path class="sp s1" d="M9 7c.9 4.9 3 7 7.9 7.9C12 15.8 9.9 17.9 9 22.8 8.1 17.9 6 15.8 1.1 14.9 6 14 8.1 11.9 9 7z"/><path class="sp s2" d="M33 3c.6 3.4 2.1 4.9 5.5 5.5-3.4.6-4.9 2.1-5.5 5.5-.6-3.4-2.1-4.9-5.5-5.5 3.4-.6 4.9-2.1 5.5-5.5z"/><path class="sp s3" d="M36 24c.5 2.8 1.7 4 4.5 4.5-2.8.5-4 1.7-4.5 4.5-.5-2.8-1.7-4-4.5-4.5 2.8-.5 4-1.7 4.5-4.5z"/></svg></span>
-              <span class="w" style="--d:.60s">at</span>
-              <span class="w" style="--d:.72s">the</span>
-              <span class="w w-hl" style="--d:.85s">source.<svg class="hl-mark" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9C20 4 38 11 55 7S86 10 97 6"/><path class="mk2" d="M7 12C25 8 45 13 63 10S89 12 95 9"/></svg></span>
+              <span class="w" style="--d:.40s">Segregation<svg class="t-doodle d-sparks" viewBox="0 0 46 42" aria-hidden="true"><path class="sp s1" d="M9 7c.9 4.9 3 7 7.9 7.9C12 15.8 9.9 17.9 9 22.8 8.1 17.9 6 15.8 1.1 14.9 6 14 8.1 11.9 9 7z"/><path class="sp s2" d="M33 3c.6 3.4 2.1 4.9 5.5 5.5-3.4.6-4.9 2.1-5.5 5.5-.6-3.4-2.1-4.9-5.5-5.5 3.4-.6 4.9-2.1 5.5-5.5z"/><path class="sp s3" d="M36 24c.5 2.8 1.7 4 4.5 4.5-2.8.5-4 1.7-4.5 4.5-.5-2.8-1.7-4-4.5-4.5 2.8-.5 4-1.7 4.5-4.5z"/></svg></span>
+              <span class="w" style="--d:.50s">at</span>
+              <span class="w" style="--d:.60s">the</span>
+              <span class="w w-hl" style="--d:.70s">source.<svg class="hl-mark" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9C20 4 38 11 55 7S86 10 97 6"/><path class="mk2" d="M7 12C25 8 45 13 63 10S89 12 95 9"/></svg></span>
             </span>
             <span class="line">
-              <span class="w" style="--d:1.10s">Behaviour<svg class="t-doodle d-leaf" viewBox="0 0 40 40" aria-hidden="true"><path class="stem" d="M8 34C14 26 22 20 33 8"/><path class="leaf" d="M31 9c-7-1-11 3-9.5 8 5.5 1.5 9.5-2.5 9.5-8z"/><path class="leaf" d="M22 18c-7 .5-9.5 5-7.5 9.5 5.5 1 9-3 7.5-9.5z"/></svg></span>
-              <span class="w" style="--d:1.22s">change</span>
-              <span class="w" style="--d:1.34s">for</span>
-              <span class="w w-hl" style="--d:1.46s">good.<svg class="hl-mark" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9C20 4 38 11 55 7S86 10 97 6"/><path class="mk2" d="M7 12C25 8 45 13 63 10S89 12 95 9"/></svg><svg class="t-doodle d-burst" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 3v8M22 33v8M3 22h8M33 22h8M9.1 9.1l5.7 5.7M29.2 29.2l5.7 5.7M34.9 9.1l-5.7 5.7M14.8 29.2l-5.7 5.7"/><circle class="dot" cx="22" cy="22" r="4.2"/></svg></span>
+              <span class="w" style="--d:.92s">Behaviour<svg class="t-doodle d-leaf" viewBox="0 0 40 40" aria-hidden="true"><path class="stem" d="M8 34C14 26 22 20 33 8"/><path class="leaf" d="M31 9c-7-1-11 3-9.5 8 5.5 1.5 9.5-2.5 9.5-8z"/><path class="leaf" d="M22 18c-7 .5-9.5 5-7.5 9.5 5.5 1 9-3 7.5-9.5z"/></svg></span>
+              <span class="w" style="--d:1.02s">change</span>
+              <span class="w" style="--d:1.12s">for</span>
+              <span class="w w-hl" style="--d:1.22s">good.<svg class="hl-mark" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9C20 4 38 11 55 7S86 10 97 6"/><path class="mk2" d="M7 12C25 8 45 13 63 10S89 12 95 9"/></svg><svg class="t-doodle d-burst" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 3v8M22 33v8M3 22h8M33 22h8M9.1 9.1l5.7 5.7M29.2 29.2l5.7 5.7M34.9 9.1l-5.7 5.7M14.8 29.2l-5.7 5.7"/><circle class="dot" cx="22" cy="22" r="4.2"/></svg></span>
             </span>
           </p>
         </div>
       </div>
       <div class="hero-bottom">
-        <a class="btn btn-gold btn-lg btn-play reveal in" data-voice="start" href="#missions">Start the Challenge!&nbsp;▶</a>
+        <a class="btn btn-gold btn-lg btn-play reveal in" data-eyes data-voice="start" href="#missions">Start the Challenge!&nbsp;▶</a>
         <a class="hero-alt reveal in" href="#log-in">Already finished? Log your win&nbsp;↓</a>
       </div>
       <span class="scroll-cue" aria-hidden="true">▼</span>
@@ -159,8 +161,16 @@
         <path d="M16 44C22 32 30 24 40 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
       </svg>
       <div class="wrap">
-        <p class="eyebrow reveal">🏆 Mission complete?</p>
-        <h2 class="reveal">Log Your Win!</h2>
+        <div class="win-banner reveal">
+          <img class="win-peek peek-boy" src="/img/win-peek-boy.webp"
+               alt="" aria-hidden="true" loading="lazy"/>
+          <img class="win-peek peek-girl" src="/img/win-peek-girl.webp"
+               alt="" aria-hidden="true" loading="lazy"/>
+          <div class="win-board">
+            <p class="eyebrow">🏆 Mission complete?</p>
+            <h2>Log Your Win!</h2>
+          </div>
+        </div>
         <p class="lead reveal">
           Take a photo of your bin, count your plastic, and send it —
           your Climate Champion badge appears like magic!
@@ -172,11 +182,11 @@
                   d="M5 132 C 30 152, 60 96, 105 62 C 140 32, 190 24, 221 24 C 252 24, 268 60, 296 96 C 322 130, 344 148, 370 148 C 396 148, 414 116, 446 84 C 474 56, 494 24, 521 24 C 548 24, 566 58, 600 96 C 630 130, 652 153, 677 153 C 702 153, 724 118, 760 88 C 810 44, 900 34, 995 40"/>
           </svg>
           <ol class="steps-trail" aria-label="The five steps">
-            <li class="bub" style="--i:0"><span class="n">1</span>Build</li>
-            <li class="bub" style="--i:1"><span class="n">2</span>Place</li>
-            <li class="bub" style="--i:2"><span class="n">3</span>Label</li>
-            <li class="bub" style="--i:3"><span class="n">4</span>Check</li>
-            <li class="bub now" style="--i:4"><span class="n">5</span>Snap it — log it!</li>
+            <li class="bub" style="--i:0" data-say="build"><span class="n">1</span>Build</li>
+            <li class="bub" style="--i:1" data-say="place"><span class="n">2</span>Place</li>
+            <li class="bub" style="--i:2" data-say="label"><span class="n">3</span>Label</li>
+            <li class="bub" style="--i:3" data-say="check"><span class="n">4</span>Check</li>
+            <li class="bub now" style="--i:4" data-say="snap"><span class="n">5</span>Snap it — log it!</li>
           </ol>
         </div>
 
@@ -317,6 +327,39 @@
 
     <!-- ================= HOW TO PLAY ================= -->
     <section class="section missions" id="missions">
+      <!-- the pin-board string: a dotted line pinned badge-to-badge across
+           the five mission stickers. JS stretches a white mask path's dash
+           offset with scroll progress, so the string draws itself from
+           mission 1 to mission 5 as the visitor scrolls. Without JS the
+           mask has no dash pattern and the full string simply shows. -->
+      <svg class="bd-path" viewBox="0 0 1000 560" preserveAspectRatio="none" focusable="false" aria-hidden="true">
+        <defs>
+          <mask id="trailDrawMask">
+            <path class="bd-path-mask" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"
+                  d="M 25 80 C 120 25, 235 115, 345 95 C 455 75, 505 150, 615 150 C 725 150, 815 105, 945 130 C 1015 150, 1000 225, 950 275 C 880 345, 760 305, 655 325 C 550 345, 480 410, 370 415 C 260 420, 130 385, 65 480"/>
+          </mask>
+        </defs>
+        <path class="bd-path-line" fill="none" stroke-linecap="round" mask="url(#trailDrawMask)"
+              d="M 25 80 C 120 25, 235 115, 345 95 C 455 75, 505 150, 615 150 C 725 150, 815 105, 945 130 C 1015 150, 1000 225, 950 275 C 880 345, 760 305, 655 325 C 550 345, 480 410, 370 415 C 260 420, 130 385, 65 480"/>
+      </svg>
+      <!-- background garnish (desktop only): four drifting eco doodles -->
+      <div class="board-decor" aria-hidden="true">
+        <svg class="doodle bd1" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 4 h8 v6 c0 0 6 4 6 11 v19 a4 4 0 0 1 -4 4 h-12 a4 4 0 0 1 -4 -4 V21 c0 -7 6 -11 6 -11 z"/>
+          <path d="M15 30 h18"/>
+        </svg>
+        <svg class="doodle bd2" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 40 C 12 20, 26 8, 42 6 C 40 22, 30 38, 14 40 C 12 40.5, 10 40, 10 40 Z"/>
+          <path d="M14 36 C 22 28, 30 20, 38 12"/>
+        </svg>
+        <svg class="doodle bd3" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M24 4 L28 20 L44 24 L28 28 L24 44 L20 28 L4 24 L20 20 Z"/>
+        </svg>
+        <svg class="doodle bd4" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="24" cy="24" r="9"/>
+          <path d="M24 4 v6 M24 38 v6 M4 24 h6 M38 24 h6 M10 10 l4.5 4.5 M33.5 33.5 L38 38 M38 10 l-4.5 4.5 M14.5 33.5 L10 38"/>
+        </svg>
+      </div>
       <div class="wrap">
         <p class="eyebrow reveal">🌱 Your five missions</p>
         <h2 class="reveal">How to Play</h2>
@@ -324,11 +367,17 @@
           One small mission every day. By Friday you are a recycling hero!
         </p>
 
-        <!-- phones: the deck-stage is the full-screen card player — three
+        <!-- phones: the deck-stage is the full-screen card player — five
              chat cards open the story (Ranger Kid the girl introduces the
-             team, Deputy Eco the helper continues, then both invite you),
-             then the five mission cards continue it. desktop: the stage
-             collapses (display: contents) into normal rows down the trail. -->
+             team, Deputy Eco the helper continues, both invite you, Ranger
+             Kito wonders how to play, Ranger Zuri presents the trail),
+             then the five mission cards continue it. The stage PINS to the
+             screen inside .deck-pin and page scroll flips the cards (the
+             deck script glides the page whenever a swipe or tap flips one),
+             so the story can't be scrolled past by accident. desktop: the
+             stage collapses (display: contents) into normal rows down the
+             trail and .deck-pin stays an invisible plain wrapper. -->
+        <div class="deck-pin">
         <div class="deck-stage">
         <ol class="trail">
           <li class="stop intro i1 reveal">
@@ -369,7 +418,33 @@
               <span class="speaker s-team">The Eco Rangers</span>
               <h3>Join the Team!</h3>
               <p>Say YES and we'll show you your five missions. Finish them all to earn your Climate Champion badge!</p>
-              <p class="intro-cta-row"><a class="btn btn-gold btn-lg intro-cta" data-voice="yes" href="#mission-1">YES! I'm in!&nbsp;▶</a></p>
+              <p class="intro-cta-row"><a class="btn btn-gold btn-lg intro-cta" data-eyes data-voice="yes" href="#mission-1">YES! I'm in!&nbsp;▶</a></p>
+            </div>
+          </li>
+
+          <li class="stop intro i4 reveal">
+            <span class="stop-num" aria-hidden="true">🤔</span>
+            <div class="intro-frame">
+              <img class="stop-art" src="/img/char-kito.webp" width="640" height="640"
+                   alt="Ranger Kito — a boy ranger in a green hat and backpack thinking hard, finger on his chin, with a question-mark thought bubble" loading="lazy"/>
+            </div>
+            <div class="stop-body">
+              <span class="speaker s-dep">Ranger Kito</span>
+              <h3>Wait… How Do We Play?</h3>
+              <p>Build, place, label, check… there's so much to remember! Where do we even start?</p>
+            </div>
+          </li>
+
+          <li class="stop intro i5 reveal">
+            <span class="stop-num" aria-hidden="true">🗺️</span>
+            <div class="intro-frame">
+              <img class="stop-art" src="/img/char-zuri.webp" width="640" height="640"
+                   alt="Ranger Zuri — a girl ranger with afro puffs and a light-blue bow presenting the mission trail ahead" loading="lazy"/>
+            </div>
+            <div class="stop-body">
+              <span class="speaker s-kid">Ranger Zuri</span>
+              <h3>One Mission a Day!</h3>
+              <p>Easy, Ranger Kito — follow me down the trail! One small mission every day, and by Friday you're a hero!</p>
             </div>
           </li>
 
@@ -426,7 +501,7 @@
               <p>Take a photo of your bin — then log your win!</p>
               <p class="tip-pill"><b>Ranger tip:</b> big smile, big bin!</p>
               <p class="stop-ctas">
-                <a class="btn btn-gold btn-lg join-cta" data-voice="join" href="#log-in">Join the Team!&nbsp;⭐</a>
+                <a class="btn btn-gold btn-lg join-cta" data-eyes data-voice="join" href="#log-in">Join the Team!&nbsp;⭐</a>
                 <a class="cta-alt" href="#log-in">or log your win&nbsp;↓</a>
               </p>
             </div>
@@ -434,9 +509,11 @@
         </ol>
 
         <!-- phones only: hint + arrows live inside the full-screen stage;
-             the deck script unhides them and wires the dots -->
-        <p class="deck-hint">Swipe the cards! 👉</p>
+             the deck script unhides them, wires the dots and keeps the
+             scroll lock in step with every flip -->
+        <p class="deck-hint">Keep scrolling! 👇</p>
         <div class="deck-nav" hidden></div>
+        </div>
         </div>
       </div>
     </section>
@@ -475,6 +552,20 @@
                  alt="The Trash Busters: a happy grey trash bag and a cheerful plastic bottle" loading="lazy"/>
             <h3>The Trash Busters</h3>
             <p>“Leaky bag? Sticky bottle? Keep them out of nature!”</p>
+          </article>
+
+          <article class="friend-card reveal">
+            <img src="/img/char-zuri.webp" width="640" height="640"
+                 alt="Ranger Zuri — a girl ranger with afro puffs and a blue bow, presenting the mission trail" loading="lazy"/>
+            <h3>Ranger Zuri</h3>
+            <p>“Follow me, Ranger — the mission trail starts here!”</p>
+          </article>
+
+          <article class="friend-card reveal">
+            <img src="/img/char-kito.webp" width="640" height="640"
+                 alt="Ranger Kito — a boy ranger thinking hard with a question-mark thought bubble" loading="lazy"/>
+            <h3>Ranger Kito</h3>
+            <p>“Hmm… which bin? I always figure it out!”</p>
           </article>
         </div>
       </div>
@@ -519,22 +610,57 @@
         </div>
       </div>
     </section>
+
+    <!-- ================= COMIC CORNER ================= -->
+    <section class="section game-section" id="comic">
+      <div class="wrap">
+        <p class="eyebrow reveal">★ New! Episode 1</p>
+        <h2 class="reveal">Read the Comic!</h2>
+        <p class="lead reveal">
+          How did the Eco Rangers begin? One messy park, one brave ranger —
+          and one hero the whole planet was waiting for… YOU!
+        </p>
+
+        <div class="game-cols">
+          <figure class="game-shot reveal">
+            <img src="/img/comic-cover.webp" width="640" height="904"
+                 alt="Eco Rangers comic cover: the green masthead and the first page of The Big Bin Adventure"
+                 loading="lazy"/>
+            <figcaption>Episode 1 · The Big Bin Adventure</figcaption>
+          </figure>
+
+          <div class="game-rules reveal">
+            <ul class="chips" aria-label="Comic facts">
+              <li>3 pages</li>
+              <li>12 panels</li>
+              <li>5 missions</li>
+            </ul>
+            <ol class="flow">
+              <li><span class="n">1</span>Sunnybrook Park gets trashed — yuck!</li>
+              <li><span class="n">2</span>A ranger points straight at YOU.</li>
+              <li><span class="n">3</span>Five missions later — badge earned!</li>
+            </ol>
+            <p class="game-cta reveal">
+              <a class="btn btn-primary btn-lg" data-voice="join"
+                 href="comic.html">Read it here&nbsp;▶</a><br/>
+              <a class="btn btn-ghost"
+                 href="/pdf/eco-rangers-comic.pdf"
+                 download="Eco Rangers Comic - Episode 1.pdf">Download the comic PDF&nbsp;⬇</a><br/>
+              <span class="game-cta-note">Print it, fold it, keep it on the fridge!</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
-    <!-- the recycling river: a brighter wave rolls behind the dark one and
-         the bottle rides the crest across the footer, again and again -->
-    <div class="footer-boat" aria-hidden="true">
-      <span class="boat-bob">
-        <svg viewBox="0 0 28 36">
-          <rect x="10" y="1.5" width="8" height="4.5" rx="2" fill="#1b5e20"/>
-          <path d="M10.6 5.5h6.8l1.8 4.2H8.8z" fill="#1d4f77"/>
-          <rect x="6.5" y="9" width="15" height="25.5" rx="5.5" fill="#1d4f77"/>
-          <rect x="6.5" y="18.5" width="15" height="7.5" fill="#2d6ca3"/>
-          <rect x="9.8" y="12" width="2.8" height="7.2" rx="1.4" fill="#fff" opacity=".92"/>
-        </svg>
-      </span>
-    </div>
+    <!-- the recycling river: a brighter wave rolls behind the dark one,
+         while ONE looping video of the ranger kids stands on the crest,
+         marching in place, forever. A 0.58s crossfade is baked into the
+         clip's tail so the loop never snaps. -->
+    <video class="footer-march-vid" src="/media/march-kids.mp4" poster="/img/march-poster.jpg"
+           autoplay muted loop playsinline disablepictureinpicture tabindex="-1" aria-hidden="true"></video>
     <!-- lazy doodles drifting behind the footer, like the log band's -->
     <svg class="footer-doodle f1" viewBox="0 0 40 56" aria-hidden="true">
       <rect x="14" y="2" width="12" height="6" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.6"/>
@@ -557,6 +683,7 @@
         <a href="#missions">How to Play</a>
         <a href="#friends">Friends</a>
         <a href="#game">Board Game</a>
+        <a href="#comic">Comic</a>
       </nav>
       <div class="footer-note">
         <h4>Good to know</h4>

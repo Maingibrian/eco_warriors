@@ -580,10 +580,47 @@
 
   // Reveal-on-scroll: sections and cards glide in once, as they appear.
   // The live stat chips count up the moment they enter the screen.
+  //
+  // The two showpiece entrances (win banner + step trail) must be started by
+  // a real scroll gesture, never by the page simply loading: on a tall screen
+  // or with a restored scroll position they are already on screen at load and
+  // would otherwise replay on every refresh. Until the visitor wheels, swipes
+  // or arrow-scrolls, they hold their pre-animation state (board hidden,
+  // bubbles paused, trail undrawn) even when visible.
+  var userGestured = false;
+  var pendingShows = [];
+  function gestureMade() {
+    if (userGestured) return;
+    userGestured = true;
+    window.removeEventListener("wheel", gestureMade);
+    window.removeEventListener("touchmove", gestureMade);
+    window.removeEventListener("keydown", gestureKey);
+    // flush any showpiece that was already on screen at load
+    pendingShows.splice(0).forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.top < innerHeight && r.bottom > 0) el.classList.add("in");
+      // still off-screen: leave it observed, it reveals normally later
+    });
+  }
+  window.addEventListener("wheel", gestureMade, { passive: true });
+  window.addEventListener("touchmove", gestureMade, { passive: true });
+  var SCROLL_KEYS = [" ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight",
+                     "PageUp", "PageDown", "Home", "End"];
+  function gestureKey(e) {
+    if (SCROLL_KEYS.indexOf(e.key) > -1) gestureMade();
+  }
+  window.addEventListener("keydown", gestureKey);
+
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
+          if (!userGestured &&
+              (entry.target.classList.contains("win-banner") ||
+               entry.target.classList.contains("bubble-trail"))) {
+            pendingShows.push(entry.target);
+            return;                       // keep observed: the gesture flushes it
+          }
           entry.target.classList.add("in");
           io.unobserve(entry.target);
           // The stats row itself is hidden until real numbers exist, so any
@@ -599,6 +636,179 @@
     loadStatsOnce();
   }
 
+  // --- the mission thread: an SVG line that draws itself card-to-card ---
+  // Desktop only. The path is rebuilt from the real card positions (so it
+  // runs mission 1 → 5 behind the sticker mosaic at every width), and a
+  // white mask path's dash offset is driven by how far the board has been
+  // scrolled into view — the dotted line reveals itself as you scroll.
+  // Reduced motion: the finished line shows at once, no scroll drawing.
+  (function () {
+    var missions = document.querySelector(".missions");
+    var trail = missions && missions.querySelector(".trail");
+    var svg = missions && missions.querySelector(".bd-path");
+    var dotsPath = svg && svg.querySelector(".bd-path-line");
+    var maskPath = svg && svg.querySelector(".bd-path-mask");
+    var maskEl = svg && svg.querySelector("mask");
+    if (!missions || !trail || !dotsPath || !maskPath || !maskEl) return;
+    var totalLen = 0;
+    var cutEls = [];
+    var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    // Catmull-Rom through the card centres → cubic bezier string
+    function smoothPath(pts) {
+      var d = "M " + pts[0][0].toFixed(1) + " " + pts[0][1].toFixed(1);
+      for (var i = 0; i < pts.length - 1; i++) {
+        var p0 = pts[Math.max(0, i - 1)], p1 = pts[i],
+            p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+        var c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+        var c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+        d += " C " + c1x.toFixed(1) + " " + c1y.toFixed(1) + ", " +
+             c2x.toFixed(1) + " " + c2y.toFixed(1) + ", " +
+             p2[0].toFixed(1) + " " + p2[1].toFixed(1);
+      }
+      return d;
+    }
+
+    function build() {
+      if (window.innerWidth <= 760) return;   // phones: the deck, no decor
+      var tb = trail.getBoundingClientRect();
+      if (tb.width < 10) return;
+      var mb = missions.getBoundingClientRect();
+      // the SVG's box (the WHOLE section: the route swings through the
+      // side margins, which sit outside the trail's own box) is owned by
+      // CSS — inset:0 / 100%×100%, never re-sized inline here. JS owns
+      // only the coordinate system: the viewBox must track the live
+      // pixel size so path coords map 1:1 onto the section.
+      svg.setAttribute("viewBox", "0 0 " + Math.round(mb.width) + " " + Math.round(mb.height));
+
+      // gather the five badge pins in section coords (with their cards,
+      // for the washi-tape cutouts)
+      var pins = [], cards = [];
+      ["c1", "c2", "c3", "c4", "c5"].forEach(function (c) {
+        var el = trail.querySelector(".stop." + c);
+        if (!el) return;
+        cards.push(el.getBoundingClientRect());
+        var pin = el.querySelector(".stop-num") || el;
+        var r = pin.getBoundingClientRect();
+        pins.push([r.left - mb.left + r.width / 2, r.top - mb.top + r.height / 2]);
+      });
+      if (pins.length < 5) return;
+
+      // the string threads UNDER every badge AND under each card's washi
+      // tape: black shapes punched into the draw mask (white = revealed,
+      // black = hidden)
+      if (!cutEls.length) {
+        for (var k = 0; k < 5; k++) {
+          var circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          circle.setAttribute("fill", "#000");
+          maskEl.appendChild(circle);
+          cutEls.push(circle);
+          var tape = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+          tape.setAttribute("fill", "#000");
+          tape.setAttribute("width", "124");
+          tape.setAttribute("height", "34");
+          maskEl.appendChild(tape);
+          cutEls.push(tape);
+        }
+      }
+      pins.forEach(function (p, i) {
+        cutEls[i * 2].setAttribute("cx", p[0].toFixed(1));
+        cutEls[i * 2].setAttribute("cy", p[1].toFixed(1));
+        cutEls[i * 2].setAttribute("r", "46");
+        // tape centre from the transform-aware badge rect: the cards tilt,
+        // so the card AABB's top-left drifts and would miss the tape — the
+        // generous 170px width covers tilt drift + the tape's own rotation
+        var tapeX = p[0] - 15 + cards[i].width / 2, tapeY = p[1] - 9;
+        cutEls[i * 2 + 1].setAttribute("x", (tapeX - 85).toFixed(1));
+        cutEls[i * 2 + 1].setAttribute("y", (tapeY - 25).toFixed(1));
+        cutEls[i * 2 + 1].setAttribute("width", "170");
+        cutEls[i * 2 + 1].setAttribute("height", "50");
+      });
+
+      // route along clean channels so the string never slices card text:
+      // sagging hops badge→badge along the card tops (a pinned string
+      // droops), then along card 3's top strip out into the right margin,
+      // a sweep down the margin, a long sag left through the open band
+      // between the rows into badge 4, and the final hop to badge 5
+      var c3 = cards[2];
+      // on narrow desktops the side margin shrinks: keep the sweep's bow
+      // inside the section box or the viewBox would clip it at the edge
+      var swingX = Math.min(c3.right - mb.left + 46, mb.width - 34);
+      // a hop from badge i to badge i+1 hugs each card's TOP STRIP (below
+      // the washi tape, above the art) and dips through the gutter — free
+      // sagging between the staggered badges would land in the artwork
+      function stripLeg(i) {
+        return [
+          [cards[i].right - mb.left - 28, pins[i][1] + 9],
+          [cards[i].right - mb.left + 26, pins[i + 1][1] + 9]
+        ];
+      }
+      // the loose end swings gently below pin 1 (two points = one easy
+      // curve, no dead-straight plumb line)
+      var route = [
+        [pins[0][0] - 14, pins[0][1] + 62],
+        [pins[0][0] - 6, pins[0][1] + 118]
+      ];
+      route.push(pins[0]);
+      [0, 1].forEach(function (i) {                        // hops 1→2→3
+        stripLeg(i).forEach(function (w) { route.push(w); });
+        route.push(pins[i + 1]);
+      });
+      // row 3 reads serpentine (4 sits at cols 4-5): along card 3's strip
+      // out into the right margin, a bowed sweep down that lands on
+      // badge 4, then the last hop left to badge 5 — the trail never
+      // passes over a badge it hasn't pinned yet
+      route.push([c3.right - mb.left + 30, pins[2][1] + 9]);       // along card 3's strip
+      route.push([swingX + 30, (pins[2][1] + pins[3][1]) / 2]);   // outward bow
+      route.push([pins[3][0] + 130, pins[3][1] - 10]);             // curve in from the right
+      route.push(pins[3]);
+      stripLeg(3).forEach(function (w) { route.push(w); });        // hop 4→5
+      route.push(pins[4]);
+      var d = smoothPath(route);
+      dotsPath.setAttribute("d", d);
+      maskPath.setAttribute("d", d);
+      try { totalLen = dotsPath.getTotalLength(); } catch (e) { totalLen = 0; }
+      maskPath.style.strokeDasharray = totalLen ? totalLen + "px " + totalLen + "px" : "";
+      paint();
+    }
+
+    // reveal progress: 0 as the board's top tip enters (85% down the
+    // screen), 1 once its bottom has climbed to ~82% — the string
+    // completes while the last row is still comfortably in view
+    function paint() {
+      if (!totalLen) return;
+      if (reduced.matches) {
+        maskPath.style.strokeDashoffset = "0px";
+        return;
+      }
+      var tb = trail.getBoundingClientRect();
+      var vh = window.innerHeight || 1;
+      var passed = vh * 0.85 - tb.top;
+      var span = tb.height + vh * 0.03;
+      var p = Math.min(1, Math.max(0, passed / span));
+      maskPath.style.strokeDashoffset = (totalLen * (1 - p)) + "px";
+    }
+
+    var resizeTimer = 0;
+    function debouncedBuild() {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(build, 120);
+    }
+    var ticking = false;
+    window.addEventListener("scroll", function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () { ticking = false; paint(); });
+    }, { passive: true });
+    window.addEventListener("resize", debouncedBuild);
+    window.addEventListener("load", build);
+    // cards glide 24px on reveal (transforms shift rects) — rebuild after settle
+    trail.addEventListener("transitionend", function (e) {
+      if (e.target && e.target.classList && e.target.classList.contains("stop")) debouncedBuild();
+    });
+    build();
+  })();
+
   // Compact header once scrolled.
   var header = $("#site-header");
   function onScroll() {
@@ -607,14 +817,72 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
+  // the footer march video: reduced-motion users get a still ranger pair
+  // (the poster) instead of the endless walking loop
+  var marchVid = document.querySelector(".footer-march-vid");
+  if (marchVid && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    marchVid.removeAttribute("autoplay");
+    marchVid.pause();
+  }
+  // some browsers sit the muted autoplay out — nudge the march into
+  // motion as soon as the clip can play (harmless if it already runs)
+  if (marchVid && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var kickMarch = function () {
+      if (marchVid.paused && marchVid.readyState >= 2) marchVid.play().catch(function () {});
+    };
+    marchVid.addEventListener("loadeddata", kickMarch);
+    kickMarch();
+  }
+
+  // buttons that watch you: every [data-eyes] button gets a pair of eyes
+  // whose pupils follow the cursor across the page (reduced-motion users
+  // get the eyes too, but the pupils stay centered and never chase)
+  var eyeBtns = $$("[data-eyes]");
+  if (eyeBtns.length) {
+    var watchingEyes = [];
+    eyeBtns.forEach(function (btn) {
+      var wrap = document.createElement("span");
+      wrap.className = "btn-eyes";
+      wrap.setAttribute("aria-hidden", "true");
+      wrap.innerHTML =
+        '<span class="btn-eye"><span class="btn-pupil"></span></span>' +
+        '<span class="btn-eye"><span class="btn-pupil"></span></span>';
+      btn.appendChild(wrap);
+      watchingEyes = watchingEyes.concat([].slice.call(wrap.querySelectorAll(".btn-eye")));
+    });
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      var MAX_TRAVEL = 3;   // px a pupil may stray from the center of its eye
+      function moveEyes(cx, cy) {
+        watchingEyes.forEach(function (eye) {
+          var r = eye.getBoundingClientRect();
+          if (!r.width) return;
+          var dx = cx - (r.left + r.width / 2);
+          var dy = cy - (r.top + r.height / 2);
+          var dist = Math.hypot(dx, dy) || 1;
+          var travel = Math.min(MAX_TRAVEL, dist / 10);
+          eye.firstChild.style.transform =
+            "translate(" + (dx / dist) * travel + "px," + (dy / dist) * travel + "px)";
+        });
+      }
+      document.addEventListener("mousemove", function (e) { moveEyes(e.clientX, e.clientY); });
+      document.addEventListener("touchmove", function (e) {
+        var t = e.touches[0];
+        if (t) moveEyes(t.clientX, t.clientY);
+      }, { passive: true });
+    }
+  }
+
   // ------------------------------------------------------------- mission deck
   // On phones the How to Play trail becomes a FULL-SCREEN card player, one
-  // screen tall: three mascot "hello" cards open the story, then the five
-  // mission cards continue it. Swiping (or tapping the arrows / dots) flips
-  // the current card away in 3D while the next flips in; a sideways trackpad
-  // scroll counts as a swipe too. "Start the Challenge!" in the hero rewinds
-  // to the ranger girl's welcome card; the last card links to the log-in
-  // form. Wider screens keep the numbered rows, so all of it is gated.
+  // screen tall: five mascot "hello" cards open the story, then the five
+  // mission cards continue it. The stage PINS to the screen and page scroll
+  // flips the cards — one step of scroll per card, so the story can't be
+  // scrolled past by accident any more. Swiping (or the arrows / dots / a
+  // sideways trackpad scroll) still flips, and glides the page to the
+  // matching scroll position so scroll and deck can never disagree.
+  // "Start the Challenge!" in the hero rewinds to the ranger girl's welcome
+  // card; the last card links to the log-in form. Wider screens keep the
+  // numbered rows, so all of it is gated.
   function missionDeck() {
     var trail = $("#missions .trail");
     if (!trail) return;
@@ -680,6 +948,59 @@
     }
 
     var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    // --- step bubbles: every hover plays a haptic tick that climbs a
+    // five-note scale (one note per step) and a child voice reads the
+    // step out loud. Hover is not a user gesture, so both stay silent
+    // until a first tap anywhere unlocks audio — the same rule as the
+    // easter-egg landing sound.
+    var BUB_VOICES = {
+      build: "/audio/voice-step-build.mp3",
+      place: "/audio/voice-step-place.mp3",
+      label: "/audio/voice-step-label.mp3",
+      check: "/audio/voice-step-check.mp3",
+      snap:  "/audio/voice-step-snap.mp3"
+    };
+    var bubAudio = null, bubWord = null;
+    function bubSay(word) {
+      if (!word || !BUB_VOICES[word]) return;
+      try {
+        if (!bubAudio) { bubAudio = new Audio(); bubAudio.preload = "auto"; }
+        if (bubWord !== word) { bubAudio.src = BUB_VOICES[word]; bubWord = word; }
+        bubAudio.currentTime = 0;                 // re-hover replays; hopping bubbles switches clips
+        var p = bubAudio.play();
+        if (p && p.catch) p.catch(function () { /* autoplay rules: stay quiet */ });
+      } catch (err) { /* a voice is garnish — never block anything */ }
+    }
+    var BUB_NOTES = [523.25, 587.33, 659.25, 783.99, 880];  // C5 D5 E5 G5 A5
+    function bubTick(i) {
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        popCtx = popCtx || new AC();
+        if (popCtx.state === "suspended") popCtx.resume();
+        if (popCtx.state !== "running") return;   // no gesture yet: hush
+        var t = popCtx.currentTime;
+        var o = popCtx.createOscillator(), g = popCtx.createGain();
+        o.type = "triangle";                      // soft marimba-ish tap, like the tune
+        o.frequency.value = BUB_NOTES[i % BUB_NOTES.length];
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.07, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+        o.connect(g);
+        g.connect(popCtx.destination);
+        o.start(t);
+        o.stop(t + 0.2);
+      } catch (err) { /* silence is fine */ }
+    }
+    document.addEventListener("pointerover", function (e) {
+      var b = e.target.closest && e.target.closest(".steps-trail .bub");
+      if (!b || (e.relatedTarget && b.contains(e.relatedTarget))) return;
+      var i = Array.prototype.indexOf.call(b.parentNode.children, b);
+      bubTick(i);
+      bubSay(b.getAttribute("data-say"));
+    }, true);
+
     var idx = 0, busy = false, cleanupTimer = null, bounceTimer = null;
     var prevBtn = null, nextBtn = null, dots = [];
 
@@ -773,6 +1094,11 @@
         out.classList.add("is-hidden");
         out.setAttribute("aria-hidden", "true");
         busy = false;
+        // the page may have scrolled on while this flip ran (a fast flick
+        // crosses several cards) — keep flipping until the deck catches up
+        if (mq.matches && wantIdx !== null && wantIdx !== idx) {
+          flipTo(wantIdx, wantIdx > idx ? 1 : -1);
+        }
       }, fast ? 60 : 650);
     }
 
@@ -782,6 +1108,7 @@
       if (to < 0 || to >= stops.length) { bounce(dir); return; }
       pop(dir > 0);
       flipTo(to, dir);
+      glideToCard(to);
     }
 
     function jump(to) {
@@ -789,6 +1116,7 @@
       if (to < 0 || to >= stops.length) return;
       pop(to > idx);
       flipTo(to, to > idx ? 1 : -1);
+      glideToCard(to);
     }
 
     // --- swipe (pointer events cover touch and mouse drags alike) ---
@@ -851,6 +1179,67 @@
       }
     }, { passive: false });
 
+    // --- the scroll lock -----------------------------------------------------
+    // CSS pins the stage (.deck-pin grows one step of scroll per card, the
+    // stage sticks to the screen); this half maps scroll position to cards.
+    // Reading it from the page — not hijacking wheel/touch events — means
+    // momentum flicks, keyboard PgDn, scrollbar drags and screen readers all
+    // flip the deck the same way, and there is nothing to un-jam.
+    var pin = stage.parentElement;
+    var syncing = null;               // a glide-to-card scroll is in flight
+    var wantIdx = null;               // the card the scroll position asks for
+    var scrollTick = false;
+    var STEP_SVH = 65;                // scroll travel per card, in screenfuls
+
+    function pinRun() {               // scrollable pixels inside the pin
+      return Math.max(0, pin.offsetHeight - window.innerHeight);
+    }
+    function readScroll() {
+      if (!mq.matches || !pinRun()) return;
+      var r = pin.getBoundingClientRect();
+      var p = Math.min(1, Math.max(0, -r.top / pinRun()));
+      var target = Math.round(p * (stops.length - 1));
+      if (syncing) {                  // hold still while our own glide lands
+        if (target === syncing.target || Math.abs(window.scrollY - syncing.lastY) < 2) {
+          syncing = null;
+        } else {
+          syncing.lastY = window.scrollY;
+          return;
+        }
+      }
+      wantIdx = target;
+      if (busy || target === idx) return;
+      flipTo(target, target > idx ? 1 : -1);   // silent — scrolling must not chirp
+    }
+    window.addEventListener("scroll", function () {
+      if (!mq.matches || scrollTick) return;
+      scrollTick = true;
+      requestAnimationFrame(function () { scrollTick = false; readScroll(); });
+    }, { passive: true });
+
+    // flip a card by hand (swipe, arrow, dot, story button) and bring the
+    // page along, so the scroll position always matches the card on screen.
+    // While pinned the stage fills the screen, so the catch-up scroll is
+    // invisible and can snap; only pulling the stage up onto the screen
+    // (it was still peeking at the page bottom) glides, as the visible
+    // "locks to the whole screen" moment.
+    function glideToCard(to) {
+      if (!mq.matches || !pinRun()) return;
+      var pinTop = pin.getBoundingClientRect().top;
+      var pinned = Math.abs(pinTop) < 2;
+      var y = Math.max(0, pinTop + window.scrollY + (to / (stops.length - 1)) * pinRun());
+      syncing = { target: to, lastY: window.scrollY };
+      try {
+        window.scrollTo({
+          top: y,
+          behavior: (calm.matches || pinned) ? "instant" : "smooth"
+        });
+      } catch (err) {
+        window.scrollTo(0, y);        // old browsers have no smooth anyway
+      }
+      syncing.lastY = window.scrollY;
+    }
+
     // --- the story's buttons ---
     // "YES! I'm in!" on the third hello card runs straight into mission 1
     $$("#missions .intro-cta").forEach(function (btn) {
@@ -886,10 +1275,17 @@
       }, 150);
     }
     ["pointerdown", "wheel", "touchstart", "keydown"].forEach(function (evt) {
-      window.addEventListener(evt, function () { clearInterval(landTimer); },
-        { passive: true, capture: true });
+      window.addEventListener(evt, function () {
+        clearInterval(landTimer);
+        // the user took over: drop any pending glide so the deck follows
+        // the scroll position again from the very next event
+        syncing = null;
+        wantIdx = null;
+      }, { passive: true, capture: true });
     });
     function rewind() {
+      syncing = null;
+      wantIdx = null;
       if (idx === 0) { renderNav(); return; }
       if (busy) {                        // mid-flip: snap straight home
         clearTimeout(cleanupTimer);
@@ -910,7 +1306,11 @@
       if (!mq.matches) return;           // desktop: the plain anchor jump is right
       e.preventDefault();
       rewind();
-      stage.scrollIntoView({ behavior: calm.matches ? "auto" : "smooth" });
+      // the stage is sticky: once pinned, scrollIntoView would see it
+      // already "in view" and no-op, and the scroll lock would then snap
+      // the deck straight back to the last card. Glide to the top of the
+      // pin instead — that is where the welcome card lives.
+      glideToCard(0);
       landStage();
     });
 
@@ -931,6 +1331,7 @@
     function enter() {
       buildNav();
       if (nav) nav.hidden = false;
+      if (pin) pin.style.setProperty("--deck-run", ((stops.length - 1) * STEP_SVH) + "svh");
       trail.setAttribute("role", "region");
       trail.setAttribute("aria-roledescription", "carousel");
       trail.setAttribute("aria-label", "How to play — the ranger hello and the five missions");
@@ -940,10 +1341,29 @@
         stop.style.cssText = "";
       });
       renderNav();
+      // arriving mid-page (a refresh that restores the scroll): show the
+      // card the scroll position asks for, not whichever was open last
+      requestAnimationFrame(readScroll);
+      // a deep link to a mission (#mission-1) opens the deck right there
+      var hit = -1;
+      stops.forEach(function (stop, i) {
+        if (stop.id && "#" + stop.id === location.hash) hit = i;
+      });
+      if (hit > 0 && hit !== idx) {
+        setTimeout(function () {
+          if (busy) return;
+          pop(true);
+          flipTo(hit, 1);
+          glideToCard(hit);
+        }, 350);
+      }
     }
     function leave() {
       clearTimeout(cleanupTimer);
       busy = false;
+      syncing = null;
+      wantIdx = null;
+      if (pin) pin.style.removeProperty("--deck-run");
       if (nav) nav.hidden = true;
       trail.removeAttribute("role");
       trail.removeAttribute("aria-roledescription");
