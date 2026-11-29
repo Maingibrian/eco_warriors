@@ -538,36 +538,179 @@ a { color: var(--green); }
 .badge-panel { border-top: 8px solid var(--gold); text-align: center; }
 
 /* ---------------------------------------------------------- leaderboard */
-/* the hall of fame under the report form: the comic crew holds the first
-   times, and every win logged on this device joins the board (see app.js
-   "leaderboard") so a kid literally watches themselves climb it */
+/* the hall of fame under the report form: a certificate-styled card with a
+   rosette and dashed inner frame, a real podium for the top three (the comic
+   crew wears its faces from the art) and list rows for places 4-6. The crew
+   holds the first times — story characters, the fine print says so — and
+   every win logged on this device joins the board (see app.js "leaderboard")
+   so a kid literally watches themselves climb it */
 .leaderboard {
+  position: relative;
   max-width: 780px;
-  margin: 44px auto 0;
+  margin: 56px auto 0;
   background: var(--paper);
   border: 2px solid var(--line);
   border-radius: 26px;
   box-shadow: var(--shadow);
-  padding: 26px 26px 16px;
+  padding: 34px 26px 18px;
   text-align: center;
 }
+/* certificate inner frame */
+.leaderboard::before {
+  content: "";
+  position: absolute; inset: 9px;
+  border: 2px dashed #dbe6a3;
+  border-radius: 19px;
+  pointer-events: none;
+}
+/* the gold rosette sitting on the card's top edge, ribbon tails and all */
+.lb-rosette {
+  position: absolute; top: -30px; left: 50%; translate: -50% 0;
+  width: 58px; height: 58px;
+  display: grid; place-items: center;
+  font-size: 1.5rem;
+  background: radial-gradient(circle at 32% 28%, #ffe082, #ffc107 58%, #e5a30b);
+  border: 3px solid #fffdf6;
+  border-radius: 50%;
+  box-shadow: 0 4px 10px rgba(122, 82, 0, 0.25);
+  z-index: 1;
+}
+.lb-rosette::before, .lb-rosette::after {
+  content: "";
+  position: absolute; top: 42px;
+  width: 14px; height: 26px;
+  background: #e5a30b;
+  border-radius: 0 0 6px 6px;
+  z-index: -1;
+}
+.lb-rosette::before { left: 11px; rotate: 14deg; }
+.lb-rosette::after { right: 11px; rotate: -14deg; }
 .lb-head h2 { margin: 4px 0 6px; }
 .lb-lead { font-weight: 600; color: #4b5d43; margin: 0; }
+
+/* --- the podium: 2nd · 1st · 3rd on steps of different height --- */
+.lb-podium {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  align-items: end; gap: 12px;
+  max-width: 560px;
+  margin: 26px auto 0;
+}
+.lb-col {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 14px 8px 0;
+  border-radius: 18px;
+}
+/* a real ranger's podium place keeps the dashed ranger-green frame */
+.lb-col.me { border: 2.5px dashed var(--green); background: #f0f7e6; }
+.lb-crown {
+  position: absolute; top: -16px; left: 50%; translate: -50% 0;
+  font-size: 1.35rem;
+  filter: drop-shadow(0 2px 2px rgba(122, 82, 0, 0.3));
+  animation: floatBob 2.6s ease-in-out infinite;
+}
+.lb-av {
+  width: 66px; height: 66px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--line);
+  overflow: hidden;
+  font-weight: 800; font-size: 1.25rem; color: #3f5136;
+  box-shadow: 0 3px 8px rgba(27, 94, 32, 0.14);
+}
+.lb-av img { width: 100%; height: 100%; object-fit: cover; }
+.lb-av.face { background-repeat: no-repeat; }
+.lb-col.gold .lb-av   { border-color: #e5b93c; }
+.lb-col.silver .lb-av { border-color: #a9b8c4; }
+.lb-col.bronze .lb-av { border-color: #c99a62; }
+.lb-pname {
+  margin-top: 8px;
+  font-family: var(--font-head); font-size: 1.06rem; font-weight: 700;
+  max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.lb-chips { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; justify-content: center; }
+.lb-chip {
+  font-size: 0.72rem; font-weight: 700;
+  color: #6b7d5c; background: #eef4e3;
+  border: 1.5px solid #d5e0c2;
+  border-radius: 999px; padding: 2px 9px;
+}
+.lb-wins {
+  font-size: 0.72rem; font-weight: 700;
+  color: #8a5a00; background: #fff3cd;
+  border: 1.5px solid #ecd489;
+  border-radius: 999px; padding: 2px 9px;
+}
+.lb-col.me .lb-chip { color: #fff; background: var(--green); border-color: var(--green); }
+.lb-pscore {
+  margin-top: 6px;
+  font-size: 0.98rem; font-weight: 800; color: var(--green);
+  background: #f4f9d9; border: 2px solid #dbe6a3;
+  border-radius: 999px; padding: 3px 12px;
+  white-space: nowrap;
+}
+/* the steps: gold tallest, then silver, then bronze; the medal on the
+   front face and a shine sweeping across the gold one */
+.lb-step {
+  position: relative; overflow: hidden;
+  width: 82%;
+  margin-top: 10px;
+  display: grid; place-items: center;
+  border: 2px solid var(--line);
+  border-bottom: none;
+  border-radius: 10px 10px 0 0;
+}
+.lb-step-num { font-size: 2rem; line-height: 1; font-weight: 800; }
+.lb-col.gold .lb-step   { height: 88px; background: linear-gradient(180deg, #ffe082, #f0b400); border-color: #e5b93c; }
+.lb-col.silver .lb-step { height: 64px; background: linear-gradient(180deg, #f1f5f8, #cfd9e2); border-color: #a9b8c4; }
+.lb-col.bronze .lb-step { height: 50px; background: linear-gradient(180deg, #f6dcc2, #d9a96c); border-color: #c99a62; }
+.lb-col.gold .lb-step-num   { color: #7a5200; }
+.lb-col.silver .lb-step-num { color: #55677a; }
+.lb-col.bronze .lb-step-num { color: #7c4a12; }
+.lb-step::after {
+  content: "";
+  position: absolute; top: -6px; bottom: -6px; left: -60%;
+  width: 45%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  rotate: 8deg;
+}
+.lb-col.gold .lb-step::after { animation: lbShine 3.2s ease-in-out infinite; }
+@keyframes lbShine {
+  0%, 55% { left: -60%; }
+  80%, 100% { left: 120%; }
+}
+/* the podium pops in with a stagger once the card scrolls into view —
+   and again after every report, because lbRender rebuilds the columns */
+.js .leaderboard.in .lb-col { animation: lbPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.js .leaderboard.in .lb-col:nth-child(1) { animation-delay: 0.05s; }
+.js .leaderboard.in .lb-col:nth-child(2) { animation-delay: 0.16s; }
+.js .leaderboard.in .lb-col:nth-child(3) { animation-delay: 0.27s; }
+@keyframes lbPop {
+  from { opacity: 0; translate: 0 26px; scale: 0.82; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+
+/* --- places 4-6 as list rows, with the same avatar treatment --- */
 .lb-list {
   list-style: none;
-  margin: 20px 0 0; padding: 0;
+  margin: 18px auto 0; padding: 0 4px;
   display: grid; gap: 10px;
+  max-width: 620px;
   text-align: left;
 }
 .lb-row {
-  display: flex; align-items: center; gap: 14px;
+  display: flex; align-items: center; gap: 12px;
   background: #fffdf6;
   border: 2px solid var(--line);
   border-radius: 16px;
-  padding: 10px 16px;
+  padding: 8px 14px;
   font-weight: 700;
 }
-.lb-rank { font-size: 1.3rem; min-width: 2.1em; text-align: center; }
+.lb-row .lb-av { width: 34px; height: 34px; font-size: 0.78rem; border-width: 2px; flex: none; }
+.lb-row .lb-av.face { background-size: auto 320%; }   /* small circles: ease the zoom a little */
+.lb-rank { font-size: 1.02rem; color: #6b7d5c; min-width: 1.7em; text-align: center; }
 .lb-name {
   flex: 1;
   font-family: var(--font-head);
@@ -588,19 +731,44 @@ a { color: var(--green); }
   border-radius: 999px; padding: 4px 14px;
   white-space: nowrap;
 }
-/* the podium: gold / silver / bronze tints behind the top three */
-.lb-row.gold   { background: linear-gradient(180deg, #fff8e1, #ffedb3); border-color: #e5b93c; }
-.lb-row.silver { background: linear-gradient(180deg, #f7f9fb, #e7edf2); border-color: #a9b8c4; }
-.lb-row.bronze { background: linear-gradient(180deg, #fbf1e7, #f3ddc4); border-color: #c99a62; }
 /* the kid's own entry jumps out with a dashed ranger-green frame */
 .lb-row.me { border: 2.5px dashed var(--green); background: #f0f7e6; }
 .lb-row.me .lb-tag { color: #fff; background: var(--green); border-color: var(--green); }
-.lb-fine { margin-top: 14px; }
+
+/* the personal nudge under the board */
+.lb-hint {
+  margin: 16px auto 0;
+  max-width: 560px;
+  font-weight: 700; color: #2e4623;
+  background: #eaf4d9;
+  border: 2px solid #cfe3a4;
+  border-radius: 14px;
+  padding: 8px 14px;
+}
+.lb-hint:empty { display: none; }
+.lb-legend { margin: 12px auto 0; font-size: 0.8rem; font-weight: 600; color: #7a8a6d; }
+.lb-fine { margin-top: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lb-crown, .lb-col.gold .lb-step::after, .js .leaderboard.in .lb-col { animation: none; }
+}
 @media (max-width: 560px) {
-  .leaderboard { padding: 20px 14px 12px; }
-  .lb-row { gap: 9px; padding: 9px 10px; border-radius: 14px; }
-  .lb-name { font-size: 0.98rem; }
-  .lb-score { font-size: 0.92rem; padding: 3px 10px; }
+  .leaderboard { padding: 30px 12px 14px; margin-top: 52px; }
+  .lb-rosette { width: 50px; height: 50px; top: -26px; font-size: 1.3rem; }
+  .lb-rosette::before { left: 8px; }
+  .lb-rosette::after { right: 8px; }
+  .lb-podium { gap: 6px; }
+  .lb-av { width: 52px; height: 52px; font-size: 1rem; }
+  .lb-pname { font-size: 0.92rem; }
+  .lb-chip, .lb-wins { font-size: 0.66rem; padding: 2px 7px; }
+  .lb-pscore { font-size: 0.85rem; padding: 2px 9px; }
+  .lb-col.gold .lb-step   { height: 62px; }
+  .lb-col.silver .lb-step { height: 46px; }
+  .lb-col.bronze .lb-step { height: 36px; }
+  .lb-step-num { font-size: 1rem; }
+  .lb-row { gap: 8px; padding: 8px 9px; border-radius: 14px; }
+  .lb-name { font-size: 0.95rem; }
+  .lb-score { font-size: 0.9rem; padding: 3px 10px; }
   .lb-tag { display: none; }   /* phones: the dashed frame already says "you" */
 }
 

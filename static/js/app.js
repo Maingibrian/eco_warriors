@@ -143,12 +143,20 @@
   // watches themselves climb it right after they send a report.
   var LB_KEY = "er-wins";
   var LB_CREW = [
-    { name: "Kito", items: 118, crew: true },
-    { name: "Zuri", items: 104, crew: true },
-    { name: "Ranger Kid", items: 92, crew: true },
-    { name: "Binny", items: 71, crew: true }
+    { name: "Kito", items: 118 },
+    { name: "Zuri", items: 104 },
+    { name: "Ranger Kid", items: 92 },
+    { name: "Binny", items: 71 }
   ];
-  var LB_MEDALS = ["\uD83E\uDD47", "\uD83E\uDD48", "\uD83E\uDD49"]; // gold, silver, bronze
+  // the crew's podium faces come straight from the comic art; pos frames
+  // each face inside the round avatar (the source poses are full-body)
+  var LB_FACES = {
+    "kito": { src: "/img/char-kito.webp", pos: "28% 20%" },
+    "zuri": { src: "/img/char-zuri.webp", pos: "20% 16%" },
+    "ranger kid": { src: "/img/girl-hello.webp", pos: "50% 42%" },
+    "binny": { src: "/img/char-binny.webp", pos: "48% 42%" }
+  };
+  var LB_MAX = 6; // podium (3) + rows (3)
 
   function lbLoadWins() {
     try { return JSON.parse(window.localStorage.getItem(LB_KEY) || "[]") || []; }
@@ -163,56 +171,142 @@
     } catch (e) { /* storage unavailable: the celebration still lands */ }
   }
 
+  // small round avatar: crew members wear their comic faces, real rangers
+  // get their own initials on a colour spun out of their name
+  function lbHash(s) {
+    var h = 0; s = String(s || "");
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return h;
+  }
+  function lbInitials(s) {
+    var parts = String(s || "").trim().split(/\s+/), out = "";
+    for (var i = 0; i < parts.length && out.length < 2; i++) {
+      if (parts[i]) out += parts[i].charAt(0).toUpperCase();
+    }
+    return out || "?";
+  }
+  function lbAvatar(row) {
+    var av = document.createElement("span");
+    av.className = "lb-av";
+    av.setAttribute("aria-hidden", "true");
+    var face = LB_FACES[String(row.name || "").toLowerCase()];
+    if (face) {
+      // painted as a background so the zoom can frame the face tightly —
+      // object-fit: cover cannot scale past the source frame
+      av.classList.add("face");
+      av.style.backgroundImage = 'url("' + face.src + '")';
+      av.style.backgroundSize = "auto 380%";
+      av.style.backgroundPosition = face.pos;
+    } else {
+      av.style.background = "hsl(" + (lbHash(row.name) % 360) + ", 52%, 84%)";
+      av.textContent = lbInitials(row.name);
+    }
+    return av;
+  }
+
+  function lbChip(text, cls) {
+    var chip = document.createElement("span");
+    chip.className = cls;
+    chip.textContent = text;
+    return chip;
+  }
+
   function lbRender() {
-    var list = $("#lb-list");
-    if (!list) return;
+    var podium = $("#lb-podium"), list = $("#lb-list"), hint = $("#lb-hint");
+    if (!podium || !list) return;
     // aggregate this device's wins per name (a kid can report more than once)
     var mine = lbLoadWins(), byName = {}, rows = [], i, k;
     for (i = 0; i < mine.length; i++) {
       k = String(mine[i].name || "").toLowerCase();
       if (!k) continue;
-      if (!byName[k]) byName[k] = { name: String(mine[i].name), items: 0, me: true };
+      if (!byName[k]) byName[k] = { name: String(mine[i].name), items: 0, me: true, wins: 0 };
       byName[k].items += Number(mine[i].items) || 0;
+      byName[k].wins++;
     }
     // a real ranger logging under a crew name adds onto that crew row
     for (i = 0; i < LB_CREW.length; i++) {
-      var row = { name: LB_CREW[i].name, items: LB_CREW[i].items, crew: true };
+      var row = { name: LB_CREW[i].name, items: LB_CREW[i].items, crew: true, wins: 0 };
       k = LB_CREW[i].name.toLowerCase();
-      if (byName[k]) { row.items += byName[k].items; row.me = true; delete byName[k]; }
+      if (byName[k]) { row.items += byName[k].items; row.me = true; row.wins = byName[k].wins; delete byName[k]; }
       rows.push(row);
     }
     for (k in byName) {
       if (Object.prototype.hasOwnProperty.call(byName, k)) rows.push(byName[k]);
     }
     rows.sort(function (a, b) { return b.items - a.items; });
-    rows = rows.slice(0, 6);
 
-    var frag = document.createDocumentFragment();
-    for (i = 0; i < rows.length; i++) {
-      var li = document.createElement("li");
-      li.className = "lb-row" +
-        (i === 0 ? " gold" : i === 1 ? " silver" : i === 2 ? " bronze" : "") +
-        (rows[i].me ? " me" : "");
-      var rank = document.createElement("span");
-      rank.className = "lb-rank";
-      rank.textContent = i < 3 ? LB_MEDALS[i] : (i + 1) + ".";
-      var name = document.createElement("span");
-      name.className = "lb-name";
-      name.textContent = rows[i].name;
-      var tag = document.createElement("span");
-      tag.className = "lb-tag";
-      tag.textContent = rows[i].me ? "you!" : "story";
-      var score = document.createElement("span");
-      score.className = "lb-score";
-      score.textContent = String(rows[i].items) + " \u267B\uFE0F";
-      li.appendChild(rank);
-      li.appendChild(name);
-      li.appendChild(tag);
-      li.appendChild(score);
-      frag.appendChild(li);
+    // the personal nudge: what stands between this ranger and the next place
+    if (hint) {
+      var best = -1;
+      for (i = 0; i < rows.length; i++) if (rows[i].me) { best = i; break; }
+      if (best === -1) hint.textContent = "Log your first win — it puts YOU on the board!";
+      else if (best === 0) hint.textContent = "\uD83D\uDC51 You lead the board, Ranger " + rows[0].name + "! Binny is proud!";
+      else hint.textContent = "Just " + (rows[best - 1].items - rows[best].items + 1) + " more \u267B\uFE0F to catch " + rows[best - 1].name + "!";
     }
+
+    // podium: rendered 2nd · 1st · 3rd so the winner stands in the middle
+    var top = rows.slice(0, 3);
+    var classes = ["gold", "silver", "bronze"];
+    var order = [1, 0, 2];
+    var frag = document.createDocumentFragment();
+    for (i = 0; i < order.length; i++) {
+      if (!top[order[i]]) break;   // fewer than three rangers on the board
+      frag.appendChild(lbCol(top[order[i]], order[i], classes[order[i]]));
+    }
+    podium.textContent = "";
+    podium.appendChild(frag);
+
+    // places 4-6 as list rows
+    var listFrag = document.createDocumentFragment();
+    for (i = 3; i < rows.length && i < LB_MAX; i++) listFrag.appendChild(lbRowEl(rows[i], i));
     list.textContent = "";
-    list.appendChild(frag);
+    list.appendChild(listFrag);
+  }
+
+  function lbCol(row, rank, cls) {
+    var col = document.createElement("div");
+    col.className = "lb-col " + cls + (row.me ? " me" : "");
+    if (rank === 0) {
+      var crown = document.createElement("span");
+      crown.className = "lb-crown";
+      crown.textContent = "\uD83D\uDC51";
+      crown.setAttribute("aria-hidden", "true");
+      col.appendChild(crown);
+    }
+    col.appendChild(lbAvatar(row));
+    var name = document.createElement("span");
+    name.className = "lb-pname";
+    name.textContent = row.name;
+    col.appendChild(name);
+    var chips = document.createElement("span");
+    chips.className = "lb-chips";
+    chips.appendChild(lbChip(row.me ? "you!" : "story", "lb-chip"));
+    if (row.wins > 1) chips.appendChild(lbChip(row.wins + " wins", "lb-wins"));
+    col.appendChild(chips);
+    col.appendChild(lbChip(String(row.items) + " \u267B\uFE0F", "lb-pscore"));
+    var step = document.createElement("div");
+    step.className = "lb-step";
+    // big rank number on the front face (medal emojis render too small)
+    step.appendChild(lbChip(String(rank + 1), "lb-step-num"));
+    col.appendChild(step);
+    return col;
+  }
+
+  function lbRowEl(row, rank) {
+    var li = document.createElement("li");
+    li.className = "lb-row" + (row.me ? " me" : "");
+    var rk = document.createElement("span");
+    rk.className = "lb-rank";
+    rk.textContent = (rank + 1) + ".";
+    li.appendChild(rk);
+    li.appendChild(lbAvatar(row));
+    var name = document.createElement("span");
+    name.className = "lb-name";
+    name.textContent = row.name;
+    li.appendChild(name);
+    li.appendChild(lbChip(row.me ? "you!" : "story", "lb-tag"));
+    li.appendChild(lbChip(String(row.items) + " \u267B\uFE0F", "lb-score"));
+    return li;
   }
   lbRender();
 

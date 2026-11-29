@@ -326,12 +326,16 @@
         <!-- the leaderboard: the comic crew sets the pace, every win logged
              on this device climbs the board (see app.js "leaderboard") -->
         <div class="leaderboard reveal" id="leaderboard">
+          <span class="lb-rosette" aria-hidden="true">🏆</span>
           <div class="lb-head">
-            <p class="eyebrow">🏆 Hall of Fame</p>
+            <p class="eyebrow">Hall of Fame</p>
             <h2>The Ranger Leaderboard</h2>
             <p class="lb-lead">The story crew set the pace — log your win and climb past them!</p>
           </div>
-          <ol class="lb-list" id="lb-list" aria-label="Ranger leaderboard: top rangers by plastic rescued"></ol>
+          <div class="lb-podium" id="lb-podium" aria-label="The podium: first, second and third place rangers"></div>
+          <ol class="lb-list" id="lb-list" aria-label="Ranger leaderboard: places four to six"></ol>
+          <p class="lb-hint" id="lb-hint" role="status" aria-live="polite"></p>
+          <p class="lb-legend">♻️ = plastic rescued&nbsp; ·&nbsp; dashed frame = you</p>
           <p class="fine lb-fine">Zuri, Kito &amp; the crew are our comic characters — their scores are part of the story. Your wins are saved only on this device.</p>
         </div>
       </div>
