@@ -549,7 +549,9 @@ a { color: var(--green); }
   position: relative;
   z-index: 1;                     /* above the tucked rangers at its sides */
   max-width: 780px;
-  margin: 56px auto 0;
+  margin: 0 auto;   /* the gap above the card lives on .lb-scene, so the
+                       wrapper wraps the card exactly and the rangers can
+                       anchor their feet to its baseline */
   background: var(--paper);
   background-image: radial-gradient(#eae1c8 1.4px, transparent 1.4px);
   background-size: 24px 24px;
@@ -561,24 +563,27 @@ a { color: var(--green); }
 }
 /* --- the scene: the card flanked by the two junior rangers from the
    uploaded art, eyeing the board from either side --- */
-.lb-scene { position: relative; max-width: 780px; margin: 0 auto; }
+.lb-scene { position: relative; max-width: 780px; margin: 56px auto 0; }
 .lb-kid {
   position: absolute; bottom: 2px; z-index: 0;
-  height: clamp(150px, 17vw, 235px); width: auto;
+  height: clamp(300px, 33vw, 500px); width: auto;
   transform-origin: 50% 100%;      /* hops in from the feet, like the peeks */
   pointer-events: none;
   filter: drop-shadow(0 6px 10px rgba(16, 64, 26, 0.25));
 }
-.lb-kid-left  { left: 0; translate: -106% 0; }
-.lb-kid-right { right: 0; translate: 106% 0; }
-/* wide screens: both rangers stand clear of the card; mid screens: they
-   tuck behind its edges; phones: they step out of the band entirely */
-@media (max-width: 1180px) {
-  .lb-kid { height: clamp(140px, 19vw, 205px); }
-  .lb-kid-left  { translate: -68% 0; }
-  .lb-kid-right { translate: 68% 0; }
+.lb-kid-left  { left: 0; translate: -104% 0; }
+.lb-kid-right { right: 0; translate: 104% 0; }
+/* wide screens: both rangers stand clear of the card, up to 500px tall
+   (two-thirds of the card's height). Mid screens: they tuck behind its
+   edges — the tuck leaves room for the elastic hop-in overshoot and the
+   idle sway, so a rangers never kisses the window edge. Below 900px
+   there is no side room at all, so they step out of the band */
+@media (max-width: 1299px) {
+  .lb-kid { height: clamp(280px, 30vw, 380px); }
+  .lb-kid-left  { translate: -35% 0; }
+  .lb-kid-right { translate: 35% 0; }
 }
-@media (max-width: 640px) { .lb-kid { display: none; } }
+@media (max-width: 899px) { .lb-kid { display: none; } }
 /* the rangers hop in beside the card once it scrolls into view, then sway
    like the peek kids on the section signs. translate stays owned by the
    breakpoints above, so the keyframes only touch opacity and scale */
