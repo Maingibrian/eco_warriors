@@ -380,13 +380,14 @@ a { color: var(--green); }
 .log-band {
   position: relative; overflow: hidden;
   padding-top: 60px;
-  /* relevant scene behind the band: a faded watercolor meadow with the
-     recycling bins on the hilltop (baked 40-60% toward the page cream so
-     every word on top stays readable). It hugs the bottom of the band and
-     melts into the section above; the dot texture stays on top of it. */
+  /* relevant scene behind the band: the pastel recycling bins on rolling
+     hills (baked 30% toward the page cream so every word on top stays
+     readable — the art ships airy, so the bake stays gentle). The hills
+     hug the bottom of the band and the cream sky melts into the section
+     above; the dot texture stays on top of it. */
   background:
     radial-gradient(rgba(27, 94, 32, 0.07) 1.6px, transparent 1.6px) 0 0 / 26px 26px,
-    url("/img/log-band-bg.jpg") center bottom / 100% auto no-repeat,
+    url("/img/pastel-band-bg.webp") center bottom / 100% auto no-repeat,
     linear-gradient(180deg, #fdf8ea, var(--cream));
 }
 .log-band .wrap { position: relative; }
