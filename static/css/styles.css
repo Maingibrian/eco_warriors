@@ -547,6 +547,7 @@ a { color: var(--green); }
    literally watches themselves climb it */
 .leaderboard {
   position: relative;
+  z-index: 1;                     /* above the tucked rangers at its sides */
   max-width: 780px;
   margin: 56px auto 0;
   background: var(--paper);
@@ -557,6 +558,46 @@ a { color: var(--green); }
   box-shadow: var(--shadow);
   padding: 34px 26px 18px;
   text-align: center;
+}
+/* --- the scene: the card flanked by the two junior rangers from the
+   uploaded art, eyeing the board from either side --- */
+.lb-scene { position: relative; max-width: 780px; margin: 0 auto; }
+.lb-kid {
+  position: absolute; bottom: 2px; z-index: 0;
+  height: clamp(150px, 17vw, 235px); width: auto;
+  transform-origin: 50% 100%;      /* hops in from the feet, like the peeks */
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(16, 64, 26, 0.25));
+}
+.lb-kid-left  { left: 0; translate: -106% 0; }
+.lb-kid-right { right: 0; translate: 106% 0; }
+/* wide screens: both rangers stand clear of the card; mid screens: they
+   tuck behind its edges; phones: they step out of the band entirely */
+@media (max-width: 1180px) {
+  .lb-kid { height: clamp(140px, 19vw, 205px); }
+  .lb-kid-left  { translate: -68% 0; }
+  .lb-kid-right { translate: 68% 0; }
+}
+@media (max-width: 640px) { .lb-kid { display: none; } }
+/* the rangers hop in beside the card once it scrolls into view, then sway
+   like the peek kids on the section signs. translate stays owned by the
+   breakpoints above, so the keyframes only touch opacity and scale */
+@media (prefers-reduced-motion: no-preference) {
+  .js .lb-kid { opacity: 0; }
+  .js .leaderboard.in ~ .lb-kid-left {
+    animation: lbKidIn 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) 0.62s both,
+               peekSway 5.2s ease-in-out 1.7s infinite;
+  }
+  .js .leaderboard.in ~ .lb-kid-right {
+    animation: lbKidIn 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) 0.76s both,
+               peekSway 5.2s ease-in-out 1.95s infinite;
+  }
+}
+@keyframes lbKidIn {
+  from { opacity: 0; scale: 0.55; }
+  35%  { opacity: 1; }
+  62%  { scale: 1.08; }
+  to   { opacity: 1; scale: 1; }
 }
 /* certificate inner frame */
 .leaderboard::before {

@@ -324,8 +324,12 @@
         </div>
 
         <!-- the leaderboard: the comic crew sets the pace, every win logged
-             on this device climbs the board (see app.js "leaderboard") -->
-        <div class="leaderboard reveal" id="leaderboard">
+             on this device climbs the board (see app.js "leaderboard").
+             The scene wraps the card with the two junior rangers from the
+             uploaded art eyeing the board from either side (they hop in
+             with the card, then sway; tucked behind it on narrow screens) -->
+        <div class="lb-scene">
+          <div class="leaderboard reveal" id="leaderboard">
           <span class="lb-rosette" aria-hidden="true">🏆</span>
           <div class="lb-head">
             <p class="eyebrow">Hall of Fame</p>
@@ -339,6 +343,11 @@
           <p class="lb-hint" id="lb-hint" role="status" aria-live="polite"></p>
           <p class="lb-legend">♻️ = plastic rescued&nbsp; ·&nbsp; dashed frame = you</p>
           <p class="fine lb-fine">Zuri, Kito &amp; the crew are our comic characters — their scores are part of the story. Your wins are saved only on this device.</p>
+          </div>
+          <img class="lb-kid lb-kid-left" src="/img/lb-kid-left.webp" width="206" height="460"
+               alt="" aria-hidden="true" loading="lazy"/>
+          <img class="lb-kid lb-kid-right" src="/img/lb-kid-right.webp" width="230" height="460"
+               alt="" aria-hidden="true" loading="lazy"/>
         </div>
       </div>
     </section>
