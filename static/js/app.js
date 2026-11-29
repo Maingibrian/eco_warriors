@@ -142,21 +142,31 @@
   // win logged on THIS device joins the board via localStorage, so a kid
   // watches themselves climb it right after they send a report.
   var LB_KEY = "er-wins";
+  // the whole story cast holds the board: the comic crew up top, the
+  // deputy and the snack/trash squads filling the lower places
   var LB_CREW = [
     { name: "Kito", items: 118 },
     { name: "Zuri", items: 104 },
     { name: "Ranger Kid", items: 92 },
-    { name: "Binny", items: 71 }
+    { name: "Binny", items: 71 },
+    { name: "Deputy Eco", items: 63 },
+    { name: "The Snack Squad", items: 54 },
+    { name: "The Trash Busters", items: 41 }
   ];
-  // the crew's podium faces come straight from the comic art; pos frames
-  // each face inside the round avatar (the source poses are full-body)
+  // the cast's podium faces come straight from the site art; pos frames
+  // each face inside the round avatar and z eases the zoom (group shots
+  // like the squads need a wider crop than a portrait does)
   var LB_FACES = {
     "kito": { src: "/img/char-kito.webp", pos: "28% 20%" },
     "zuri": { src: "/img/char-zuri.webp", pos: "20% 16%" },
     "ranger kid": { src: "/img/girl-hello.webp", pos: "50% 42%" },
-    "binny": { src: "/img/char-binny.webp", pos: "48% 42%" }
+    "binny": { src: "/img/char-binny.webp", pos: "48% 42%", z: 300 },
+    "deputy eco": { src: "/img/mascot-look.webp", pos: "50% 40%" },
+    "the snack squad": { src: "/img/char-scraps.webp", pos: "50% 45%", z: 300 },
+    "the trash busters": { src: "/img/char-trash.webp", pos: "50% 38%", z: 300 }
   };
-  var LB_MAX = 6; // podium (3) + rows (3)
+  var LB_MAX = 10; // podium (3) + rows (7)
+  var lbShowAll = false;   // the "show all rangers" expander flips this
 
   function lbLoadWins() {
     try { return JSON.parse(window.localStorage.getItem(LB_KEY) || "[]") || []; }
@@ -195,7 +205,7 @@
       // object-fit: cover cannot scale past the source frame
       av.classList.add("face");
       av.style.backgroundImage = 'url("' + face.src + '")';
-      av.style.backgroundSize = "auto 380%";
+      av.style.backgroundSize = "auto " + (face.z || 380) + "%";
       av.style.backgroundPosition = face.pos;
     } else {
       av.style.background = "hsl(" + (lbHash(row.name) % 360) + ", 52%, 84%)";
@@ -244,6 +254,12 @@
       else hint.textContent = "Just " + (rows[best - 1].items - rows[best].items + 1) + " more \u267B\uFE0F to catch " + rows[best - 1].name + "!";
     }
 
+    // the shared trophy count under the lead: every ranger's plastic added up
+    var total = 0;
+    for (i = 0; i < rows.length; i++) total += rows[i].items;
+    var tp = $("#lb-total");
+    if (tp) tp.textContent = "\uD83C\uDF0D " + total + " \u267B\uFE0F rescued together!";
+
     // podium: rendered 2nd · 1st · 3rd so the winner stands in the middle
     var top = rows.slice(0, 3);
     var classes = ["gold", "silver", "bronze"];
@@ -256,11 +272,27 @@
     podium.textContent = "";
     podium.appendChild(frag);
 
-    // places 4-6 as list rows
+    // the remaining places as list rows, each with a climb bar scaled to the leader
+    var leader = rows.length ? rows[0].items : 1;
+    var count = lbShowAll ? rows.length : Math.min(rows.length, LB_MAX);
     var listFrag = document.createDocumentFragment();
-    for (i = 3; i < rows.length && i < LB_MAX; i++) listFrag.appendChild(lbRowEl(rows[i], i));
+    for (i = 3; i < count; i++) listFrag.appendChild(lbRowEl(rows[i], i, leader));
     list.textContent = "";
     list.appendChild(listFrag);
+
+    // the expander, whenever the board runs past the first ten places
+    var more = $("#lb-more");
+    if (more) {
+      more.textContent = "";
+      if (rows.length > LB_MAX) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "lb-more-btn";
+        btn.textContent = lbShowAll ? "Show fewer \u2191" : "Show all " + rows.length + " rangers \u2193";
+        btn.onclick = function () { lbShowAll = !lbShowAll; lbRender(); };
+        more.appendChild(btn);
+      }
+    }
   }
 
   function lbCol(row, rank, cls) {
@@ -292,12 +324,12 @@
     return col;
   }
 
-  function lbRowEl(row, rank) {
+  function lbRowEl(row, rank, leaderItems) {
     var li = document.createElement("li");
     li.className = "lb-row" + (row.me ? " me" : "");
     var rk = document.createElement("span");
     rk.className = "lb-rank";
-    rk.textContent = (rank + 1) + ".";
+    rk.textContent = rank + 1;
     li.appendChild(rk);
     li.appendChild(lbAvatar(row));
     var name = document.createElement("span");
@@ -305,7 +337,14 @@
     name.textContent = row.name;
     li.appendChild(name);
     li.appendChild(lbChip(row.me ? "you!" : "story", "lb-tag"));
+    if (row.wins > 1) li.appendChild(lbChip(row.wins + " wins", "lb-wins"));
     li.appendChild(lbChip(String(row.items) + " \u267B\uFE0F", "lb-score"));
+    // the climb bar: this ranger's bottle filled against the leader's
+    var bar = document.createElement("span");
+    bar.className = "lb-bar";
+    bar.style.width = Math.max(4, Math.round(row.items / leaderItems * 100)) + "%";
+    bar.setAttribute("aria-hidden", "true");
+    li.appendChild(bar);
     return li;
   }
   lbRender();

@@ -538,17 +538,20 @@ a { color: var(--green); }
 .badge-panel { border-top: 8px solid var(--gold); text-align: center; }
 
 /* ---------------------------------------------------------- leaderboard */
-/* the hall of fame under the report form: a certificate-styled card with a
-   rosette and dashed inner frame, a real podium for the top three (the comic
-   crew wears its faces from the art) and list rows for places 4-6. The crew
-   holds the first times — story characters, the fine print says so — and
-   every win logged on this device joins the board (see app.js "leaderboard")
-   so a kid literally watches themselves climb it */
+/* the hall of fame under the report form: a certificate-styled card (gold
+   rosette, dashed inner frame, paper dots) with a real podium for the top
+   three — the cast wears its faces from the site art — and list rows with
+   rank badges and climb bars for the remaining places. The story cast
+   holds the first times, the fine print says so, and every win logged on
+   this device joins the board (see app.js "leaderboard") so a kid
+   literally watches themselves climb it */
 .leaderboard {
   position: relative;
   max-width: 780px;
   margin: 56px auto 0;
   background: var(--paper);
+  background-image: radial-gradient(#eae1c8 1.4px, transparent 1.4px);
+  background-size: 24px 24px;
   border: 2px solid var(--line);
   border-radius: 26px;
   box-shadow: var(--shadow);
@@ -587,6 +590,17 @@ a { color: var(--green); }
 .lb-rosette::after { right: 11px; rotate: -14deg; }
 .lb-head h2 { margin: 4px 0 6px; }
 .lb-lead { font-weight: 600; color: #4b5d43; margin: 0; }
+/* the shared trophy count under the lead: crew + this device's rangers */
+.lb-total {
+  display: inline-block;
+  margin: 12px 0 0;
+  font-weight: 800; font-size: 0.95rem; color: #7a5200;
+  background: #fff8e1;
+  border: 2px solid #ecd489;
+  border-radius: 999px;
+  padding: 4px 16px;
+}
+.lb-total:empty { display: none; }
 
 /* --- the podium: 2nd · 1st · 3rd on steps of different height --- */
 .lb-podium {
@@ -662,6 +676,14 @@ a { color: var(--green); }
   border-bottom: none;
   border-radius: 10px 10px 0 0;
 }
+/* pedestal cap: a lighter top face gives the steps a 3D read */
+.lb-step::before {
+  content: "";
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 9px;
+  background: rgba(255, 255, 255, 0.38);
+  border-radius: 8px 8px 0 0;
+}
 .lb-step-num { font-size: 2rem; line-height: 1; font-weight: 800; }
 .lb-col.gold .lb-step   { height: 88px; background: linear-gradient(180deg, #ffe082, #f0b400); border-color: #e5b93c; }
 .lb-col.silver .lb-step { height: 64px; background: linear-gradient(180deg, #f1f5f8, #cfd9e2); border-color: #a9b8c4; }
@@ -692,7 +714,7 @@ a { color: var(--green); }
   to { opacity: 1; translate: 0 0; scale: 1; }
 }
 
-/* --- places 4-6 as list rows, with the same avatar treatment --- */
+/* --- the remaining places as list rows: badge, avatar, climb bar --- */
 .lb-list {
   list-style: none;
   margin: 18px auto 0; padding: 0 4px;
@@ -701,16 +723,28 @@ a { color: var(--green); }
   text-align: left;
 }
 .lb-row {
+  position: relative; overflow: hidden;
   display: flex; align-items: center; gap: 12px;
   background: #fffdf6;
   border: 2px solid var(--line);
   border-radius: 16px;
-  padding: 8px 14px;
+  padding: 8px 14px 12px;
   font-weight: 700;
+  transition: translate 0.15s ease, box-shadow 0.15s ease;
 }
+.lb-row:hover { translate: 0 -2px; box-shadow: 0 5px 12px rgba(27, 94, 32, 0.12); }
 .lb-row .lb-av { width: 34px; height: 34px; font-size: 0.78rem; border-width: 2px; flex: none; }
-.lb-row .lb-av.face { background-size: auto 320%; }   /* small circles: ease the zoom a little */
-.lb-rank { font-size: 1.02rem; color: #6b7d5c; min-width: 1.7em; text-align: center; }
+/* the place number in a soft round badge */
+.lb-rank {
+  flex: none;
+  min-width: 30px; height: 30px;
+  display: grid; place-items: center;
+  padding: 0 4px;
+  font-size: 0.92rem; font-weight: 800; color: #6b7d5c;
+  background: #fff;
+  border: 2px solid #dfe7cf;
+  border-radius: 999px;
+}
 .lb-name {
   flex: 1;
   font-family: var(--font-head);
@@ -734,6 +768,35 @@ a { color: var(--green); }
 /* the kid's own entry jumps out with a dashed ranger-green frame */
 .lb-row.me { border: 2.5px dashed var(--green); background: #f0f7e6; }
 .lb-row.me .lb-tag { color: #fff; background: var(--green); border-color: var(--green); }
+.lb-row.me .lb-rank { color: #fff; background: var(--green); border-color: var(--green); }
+/* the climb bar along the row's bottom edge, filled against the leader */
+.lb-row::after {
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: 5px;
+  background: rgba(27, 94, 32, 0.08);
+}
+.lb-bar {
+  position: absolute; left: 0; bottom: 0;
+  height: 5px;
+  background: linear-gradient(90deg, #aed581, #2e7d32);
+  border-radius: 0 4px 4px 0;
+}
+.lb-row.me .lb-bar { background: linear-gradient(90deg, #8bc34a, #1b5e20); }
+
+/* the "show all rangers" expander */
+.lb-more { margin-top: 14px; }
+.lb-more-btn {
+  font-family: var(--font-head); font-size: 0.92rem; font-weight: 700;
+  color: var(--green);
+  background: #fff;
+  border: 2px solid #cfe3a4;
+  border-radius: 999px;
+  padding: 8px 20px;
+  cursor: pointer;
+  transition: background 0.15s ease, translate 0.15s ease;
+}
+.lb-more-btn:hover { background: #f0f7e6; translate: 0 -1px; }
 
 /* the personal nudge under the board */
 .lb-hint {
@@ -766,9 +829,13 @@ a { color: var(--green); }
   .lb-col.silver .lb-step { height: 46px; }
   .lb-col.bronze .lb-step { height: 36px; }
   .lb-step-num { font-size: 1rem; }
-  .lb-row { gap: 8px; padding: 8px 9px; border-radius: 14px; }
+  .lb-row { gap: 8px; padding: 7px 9px 11px; border-radius: 14px; }
+  .lb-row::after, .lb-bar { height: 4px; }
+  .lb-rank { min-width: 24px; height: 24px; font-size: 0.78rem; border-width: 1.5px; }
   .lb-name { font-size: 0.95rem; }
   .lb-score { font-size: 0.9rem; padding: 3px 10px; }
+  .lb-total { font-size: 0.85rem; padding: 3px 12px; margin-top: 10px; }
+  .lb-more-btn { font-size: 0.85rem; padding: 6px 16px; }
   .lb-tag { display: none; }   /* phones: the dashed frame already says "you" */
 }
 
