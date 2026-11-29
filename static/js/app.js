@@ -584,9 +584,11 @@
   // The two showpiece entrances (win banner + step trail) must be started by
   // a real scroll gesture, never by the page simply loading: on a tall screen
   // or with a restored scroll position they are already on screen at load and
-  // would otherwise replay on every refresh. Until the visitor wheels, swipes
-  // or arrow-scrolls, they hold their pre-animation state (board hidden,
-  // bubbles paused, trail undrawn) even when visible.
+  // would otherwise replay on every refresh. Until the visitor wheels, swipes,
+  // arrow-scrolls, drags the scrollbar or jumps to a section via a link, they
+  // hold their pre-animation state (board hidden, bubbles paused, trail
+  // undrawn) even when visible. NOTE: anchor jumps and scrollbar drags never
+  // fire wheel/touchmove — the plain "scroll" event below catches them all.
   var userGestured = false;
   var pendingShows = [];
   function gestureMade() {
@@ -594,6 +596,7 @@
     userGestured = true;
     window.removeEventListener("wheel", gestureMade);
     window.removeEventListener("touchmove", gestureMade);
+    window.removeEventListener("scroll", gestureMade);
     window.removeEventListener("keydown", gestureKey);
     // flush any showpiece that was already on screen at load
     pendingShows.splice(0).forEach(function (el) {
@@ -604,6 +607,7 @@
   }
   window.addEventListener("wheel", gestureMade, { passive: true });
   window.addEventListener("touchmove", gestureMade, { passive: true });
+  window.addEventListener("scroll", gestureMade, { passive: true });
   var SCROLL_KEYS = [" ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight",
                      "PageUp", "PageDown", "Home", "End"];
   function gestureKey(e) {
