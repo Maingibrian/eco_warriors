@@ -380,8 +380,13 @@ a { color: var(--green); }
 .log-band {
   position: relative; overflow: hidden;
   padding-top: 60px;
+  /* relevant scene behind the band: a faded watercolor meadow with the
+     recycling bins on the hilltop (baked 40-60% toward the page cream so
+     every word on top stays readable). It hugs the bottom of the band and
+     melts into the section above; the dot texture stays on top of it. */
   background:
     radial-gradient(rgba(27, 94, 32, 0.07) 1.6px, transparent 1.6px) 0 0 / 26px 26px,
+    url("/img/log-band-bg.jpg") center bottom / 100% auto no-repeat,
     linear-gradient(180deg, #fdf8ea, var(--cream));
 }
 .log-band .wrap { position: relative; }
@@ -531,6 +536,73 @@ a { color: var(--green); }
 /* chunky colour-coded top edges — one system, gold, on both cards */
 .form-card { border-top: 8px solid var(--gold); }
 .badge-panel { border-top: 8px solid var(--gold); text-align: center; }
+
+/* ---------------------------------------------------------- leaderboard */
+/* the hall of fame under the report form: the comic crew holds the first
+   times, and every win logged on this device joins the board (see app.js
+   "leaderboard") so a kid literally watches themselves climb it */
+.leaderboard {
+  max-width: 780px;
+  margin: 44px auto 0;
+  background: var(--paper);
+  border: 2px solid var(--line);
+  border-radius: 26px;
+  box-shadow: var(--shadow);
+  padding: 26px 26px 16px;
+  text-align: center;
+}
+.lb-head h2 { margin: 4px 0 6px; }
+.lb-lead { font-weight: 600; color: #4b5d43; margin: 0; }
+.lb-list {
+  list-style: none;
+  margin: 20px 0 0; padding: 0;
+  display: grid; gap: 10px;
+  text-align: left;
+}
+.lb-row {
+  display: flex; align-items: center; gap: 14px;
+  background: #fffdf6;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 10px 16px;
+  font-weight: 700;
+}
+.lb-rank { font-size: 1.3rem; min-width: 2.1em; text-align: center; }
+.lb-name {
+  flex: 1;
+  font-family: var(--font-head);
+  font-size: 1.08rem;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.lb-tag {
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em;
+  color: #6b7d5c; background: #eef4e3;
+  border: 1.5px solid #d5e0c2;
+  border-radius: 999px; padding: 2px 9px;
+  translate: 0 -1px;
+}
+.lb-score {
+  font-size: 1.02rem; font-weight: 800; color: var(--green);
+  background: #f4f9d9;
+  border: 2px solid #dbe6a3;
+  border-radius: 999px; padding: 4px 14px;
+  white-space: nowrap;
+}
+/* the podium: gold / silver / bronze tints behind the top three */
+.lb-row.gold   { background: linear-gradient(180deg, #fff8e1, #ffedb3); border-color: #e5b93c; }
+.lb-row.silver { background: linear-gradient(180deg, #f7f9fb, #e7edf2); border-color: #a9b8c4; }
+.lb-row.bronze { background: linear-gradient(180deg, #fbf1e7, #f3ddc4); border-color: #c99a62; }
+/* the kid's own entry jumps out with a dashed ranger-green frame */
+.lb-row.me { border: 2.5px dashed var(--green); background: #f0f7e6; }
+.lb-row.me .lb-tag { color: #fff; background: var(--green); border-color: var(--green); }
+.lb-fine { margin-top: 14px; }
+@media (max-width: 560px) {
+  .leaderboard { padding: 20px 14px 12px; }
+  .lb-row { gap: 9px; padding: 9px 10px; border-radius: 14px; }
+  .lb-name { font-size: 0.98rem; }
+  .lb-score { font-size: 0.92rem; padding: 3px 10px; }
+  .lb-tag { display: none; }   /* phones: the dashed frame already says "you" */
+}
 
 /* --- the report wizard: the kid guides you through 3 steps -------------
    left column = the mascot (poses swap per step) + its speech bubble;

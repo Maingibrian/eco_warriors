@@ -136,6 +136,86 @@
     }, 3600);
   }
 
+  // ---------------------------------------------------------- leaderboard
+  // The hall of fame in the log-in band. The comic crew holds the first
+  // times (they are story characters — the fine print says so), and every
+  // win logged on THIS device joins the board via localStorage, so a kid
+  // watches themselves climb it right after they send a report.
+  var LB_KEY = "er-wins";
+  var LB_CREW = [
+    { name: "Kito", items: 118, crew: true },
+    { name: "Zuri", items: 104, crew: true },
+    { name: "Ranger Kid", items: 92, crew: true },
+    { name: "Binny", items: 71, crew: true }
+  ];
+  var LB_MEDALS = ["\uD83E\uDD47", "\uD83E\uDD48", "\uD83E\uDD49"]; // gold, silver, bronze
+
+  function lbLoadWins() {
+    try { return JSON.parse(window.localStorage.getItem(LB_KEY) || "[]") || []; }
+    catch (e) { return []; }   // private mode: the story crew alone holds the board
+  }
+
+  function lbSaveWin(name, items) {
+    try {
+      var wins = lbLoadWins();
+      wins.push({ name: name, items: Number(items) || 0, ts: Date.now() });
+      window.localStorage.setItem(LB_KEY, JSON.stringify(wins.slice(-40)));
+    } catch (e) { /* storage unavailable: the celebration still lands */ }
+  }
+
+  function lbRender() {
+    var list = $("#lb-list");
+    if (!list) return;
+    // aggregate this device's wins per name (a kid can report more than once)
+    var mine = lbLoadWins(), byName = {}, rows = [], i, k;
+    for (i = 0; i < mine.length; i++) {
+      k = String(mine[i].name || "").toLowerCase();
+      if (!k) continue;
+      if (!byName[k]) byName[k] = { name: String(mine[i].name), items: 0, me: true };
+      byName[k].items += Number(mine[i].items) || 0;
+    }
+    // a real ranger logging under a crew name adds onto that crew row
+    for (i = 0; i < LB_CREW.length; i++) {
+      var row = { name: LB_CREW[i].name, items: LB_CREW[i].items, crew: true };
+      k = LB_CREW[i].name.toLowerCase();
+      if (byName[k]) { row.items += byName[k].items; row.me = true; delete byName[k]; }
+      rows.push(row);
+    }
+    for (k in byName) {
+      if (Object.prototype.hasOwnProperty.call(byName, k)) rows.push(byName[k]);
+    }
+    rows.sort(function (a, b) { return b.items - a.items; });
+    rows = rows.slice(0, 6);
+
+    var frag = document.createDocumentFragment();
+    for (i = 0; i < rows.length; i++) {
+      var li = document.createElement("li");
+      li.className = "lb-row" +
+        (i === 0 ? " gold" : i === 1 ? " silver" : i === 2 ? " bronze" : "") +
+        (rows[i].me ? " me" : "");
+      var rank = document.createElement("span");
+      rank.className = "lb-rank";
+      rank.textContent = i < 3 ? LB_MEDALS[i] : (i + 1) + ".";
+      var name = document.createElement("span");
+      name.className = "lb-name";
+      name.textContent = rows[i].name;
+      var tag = document.createElement("span");
+      tag.className = "lb-tag";
+      tag.textContent = rows[i].me ? "you!" : "story";
+      var score = document.createElement("span");
+      score.className = "lb-score";
+      score.textContent = String(rows[i].items) + " \u267B\uFE0F";
+      li.appendChild(rank);
+      li.appendChild(name);
+      li.appendChild(tag);
+      li.appendChild(score);
+      frag.appendChild(li);
+    }
+    list.textContent = "";
+    list.appendChild(frag);
+  }
+  lbRender();
+
   // ------------------------------------------------------------- easter egg
   // Hover (or tap) the hero logo: the rangers step aside, a bottle gets
   // sorted into their bin, and they pop right back.
@@ -437,6 +517,8 @@
             badge_svg: personalizeBadge(svg),
           };
           showBadge(data, name, plastics);
+          lbSaveWin(name, plastics); // the win climbs the leaderboard too
+          lbRender();
           setStatus("Report logged — badge " + code + " issued! \uD83C\uDF3F", "ok");
           submitState("scored"); // the bin ate it — check pops over the lid
           // the kid celebrates too: thumbs up, a jump and a proud bubble
