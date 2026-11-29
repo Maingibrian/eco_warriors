@@ -1068,13 +1068,18 @@ input::placeholder { color: #a9b598; }
    channel lutrgb, baked into the mp4) to the page cream (#f7f1e1) and
    its top and side edges are feathered away, so no rectangle line
    survives. The bottom 7% of the frame (the cream strip vision
-   measured below their soles) is clipped off, and the video sits with
-   the soles exactly on the crest of the front wave — the footer's top
-   decoration — so no cream ever covers the green. The 0.58s crossfade
-   baked into the clip keeps the loop smooth. Reduced motion: JS pauses
-   it on the poster. */
+   measured below their soles) is clipped off, and the video sits BEHIND
+   the waves (z-index 0, the river art paints over it) with the soles on
+   the light-green back wave's crest: the feet touch the green (dipping
+   a few px into it as the crest rolls past) and the wave fills hide the
+   video's cream below that line — so no cream patch can ever spill onto
+   the green. The clip is graded soft at the source (0.6 blur, slightly
+   lowered contrast/saturation, 486px wide @ CRF 30) so it reads
+   hand-drawn next to the illustrations instead of video-sharp, and
+   weighs only ~160 KB. The 0.58s crossfade baked into the clip keeps
+   the loop smooth. Reduced motion: JS pauses it on the poster. */
 .footer-march-vid {
-  position: absolute; left: 50%; bottom: calc(100% + 26px);
+  position: absolute; left: 50%; bottom: calc(100% + 20px);
   translate: -50% 0;
   width: 200px; height: auto;
   object-fit: cover;
@@ -1091,7 +1096,7 @@ input::placeholder { color: #a9b598; }
     linear-gradient(to right, transparent 0, #000 10%, #000 90%, transparent 100%),
     linear-gradient(to top, transparent 0, #000 7%, #000 100%);
   mask-composite: intersect;
-  pointer-events: none; z-index: 3;
+  pointer-events: none; z-index: 0;
 }
 /* lazy doodles drifting behind the footer, like the log band's */
 .footer-doodle { position: absolute; color: #fff; opacity: 0.05; pointer-events: none; }
@@ -1396,10 +1401,12 @@ input::placeholder { color: #a9b598; }
   .site-footer { padding-top: 22px; }  /* free up room above the footer so
     the marching pair can stand on the wave crest fully visible (the logo
     still clears the wave band with room to spare) */
-  .footer-march-vid { width: 118px; bottom: calc(100% + 19px);
-    clip-path: inset(0 0 10% 0); }  /* phone: sunk into the wave band, and
-    the clip eats into the shoe soles a touch — below the cut line the real
-    wave art shows through, so the pair reads as marching IN the wave
+  .footer-march-vid { width: 118px; bottom: calc(100% + 21px);
+    clip-path: inset(0 0 10% 0); }  /* phone: soles on the light-green back
+    wave's crest (21px offset + 10% clip puts their feet ~29px above the
+    footer edge, right on the rolling crest, feet dipping into the green),
+    and the clip eats into the shoe soles a touch — below the cut line the
+    real wave art shows through, so the pair reads as marching IN the wave
     (their soles bob frame to frame, so a shallower clip would flash cream
     under their shoes) */
   .scroll-cue { display: none; }
