@@ -2490,6 +2490,8 @@ input::placeholder { color: #a9b598; }
    fades, because board, title and rangers each play their own entrance. */
 .js .win-banner.reveal { opacity: 1; transform: none; transition: none; }
 .win-board {
+  display: block;             /* the phone layout makes this an <a> —
+                                 inline anchors mangle block children */
   position: relative; z-index: 1;
   background: linear-gradient(165deg, #2e7d32, var(--forest) 52%, var(--forest-deep));
   border: 4px solid var(--gold);
@@ -2543,25 +2545,48 @@ input::placeholder { color: #a9b598; }
    board face flanking the title. The title is fluid (clamp 1.7-2.9rem),
    so the free side zones shrink with the viewport and the kids scale
    with them (17vw, girl keeps a -9% slide to clear the text; her own
-   pop-in keyframes exist because peekInBoy hardcodes -6%). Below 460px
-   the zones get narrower than the girl even at floor size, so the
-   arrangement flips: the kids drop BEHIND the board (z-index 0) and
-   peek over its top edge like the game kids do on desktop — only hats
-   and brows rise (~36px, computed via the bottom calc so the rise stays
-   constant as the board height changes), bodies and the belt cut hide
-   behind the board face, and no title collision is possible at any
-   width. Sections clip overflow; the 36px rise + 10px margin fits the
-   52px phone headroom budget. ---- */
+   pop-in keyframes exist because peekInBoy hardcodes -6%). Phones swap
+   the whole arrangement: below 760px (the site's phone breakpoint) the
+   flanking pair reads as clipped slivers and the side zones are gone,
+   so the peeks step out and the sign goes compact with the comic cover
+   pulled up next to it as the teaser — the art sells the comic, not a
+   green box. The teaser is desktop-hidden so the cover appears once. */
+.comic-teaser { display: none; }
 #comic .win-peek { height: clamp(72px, 17vw, 120px); }
-@media (max-width: 459px) {
-  #comic .win-peek {
-    height: clamp(88px, 23vw, 100px);
-    top: -36px;                /* pin the rise: 36px of hats/brows above
-                                  the edge, independent of the board's
-                                  height (the title wraps on small phones,
-                                  so a bottom-offset calc drifts) */
-    bottom: auto;
-    z-index: 0;
+@media (max-width: 759px) {
+  #comic .win-peek { display: none; }
+  /* the cover already teases in the compact sign row above; showing it
+     again in the game-shot right below doubles the scroll for nothing */
+  #comic .game-shot { display: none; }
+  #comic .win-banner {
+    max-width: none; margin: 6px auto 18px;
+    display: grid; grid-template-columns: minmax(0, 1fr) 118px;
+    gap: 12px; align-items: center;
+  }
+  #comic .win-board {
+    border-radius: 20px; border-width: 3px;
+    padding: 14px 16px;
+    text-align: left;
+  }
+  #comic .win-board .eyebrow { font-size: 0.8rem; margin-inline: 0; }
+  #comic .win-board h2 {
+    font-size: 1.55rem;
+    text-shadow: 0 2px 0 rgba(16, 64, 26, 0.5);
+  }
+  .comic-teaser {
+    display: block; position: relative;
+    border: 3px solid var(--gold); border-radius: 14px;
+    background: var(--paper);
+    padding: 4px;
+    box-shadow: 4px 5px 0 rgba(16, 64, 26, 0.16);
+  }
+  .comic-teaser img { display: block; width: 100%; height: auto; border-radius: 9px; }
+  .comic-teaser-tag {
+    position: absolute; left: 50%; bottom: 7px; transform: translateX(-50%);
+    font-family: var(--font-head); font-weight: 800; font-size: 0.66rem;
+    color: var(--forest-deep); background: var(--gold);
+    border: 2px solid var(--forest-deep); border-radius: 999px;
+    padding: 3px 8px; white-space: nowrap;
   }
 }
 .comic-banner .peek-boy { transform: translateX(-9%); }

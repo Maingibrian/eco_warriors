@@ -633,16 +633,25 @@
              the girl with her open comic takes the left slot, the boy
              pointing inward takes the right (slot classes are positional).
              The board is short, so they stand on its face flanking the
-             title rather than peeking over the top edge -->
+             title rather than peeking over the top edge.
+             Phones: the flanking art reads as clipped slivers at this
+             width, so the comic-cover block below (the art teaser) is
+             pulled INTO the compact sign row and the peeks step out —
+             same 760px cutoff the rest of the site uses. -->
         <div class="win-banner comic-banner reveal">
           <img class="win-peek peek-boy" src="/img/comic-peek-left.webp" width="680" height="602"
                alt="" aria-hidden="true" loading="lazy"/>
           <img class="win-peek peek-girl" src="/img/comic-peek-right.webp" width="517" height="602"
                alt="" aria-hidden="true" loading="lazy"/>
-          <div class="win-board">
+          <a class="win-board" href="comic.html" aria-label="Read the comic: The Big Bin Adventure, Episode 1">
             <p class="eyebrow">★ New! Episode 1</p>
             <h2>Read the Comic!</h2>
-          </div>
+          </a>
+          <a class="comic-teaser reveal" href="comic.html"
+             aria-label="Read the comic: The Big Bin Adventure, Episode 1">
+            <img src="/img/comic-cover.webp" width="640" height="904" alt="" aria-hidden="true" loading="lazy"/>
+            <span class="comic-teaser-tag">Read it here ▶</span>
+          </a>
         </div>
         <p class="lead reveal">
           How did the Eco Rangers begin? One messy park, one brave ranger —

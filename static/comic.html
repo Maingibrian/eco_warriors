@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="/css/styles.css"/>
+  <link rel="stylesheet" href="/css/styles.css?v=2"/>
   <style>
     /* ---- page header (this page has one; the one-pager does not) ---- */
     .site-header {
@@ -106,10 +106,86 @@
       text-align: center; color: var(--ink-soft);
       font-size: 0.95rem; margin: 12px auto 0; max-width: 52ch;
     }
+    /* ---- phones: the page-flip reader shows an A4 page at ~115px wide
+       here — unreadable. So below 760px (the site's phone breakpoint,
+       same band where the homepage comic sign goes compact) the page
+       reader swaps for the panel strip: the same 12 panels the print
+       comic is built from, stacked with the print lettering (caption
+       boxes + speech balloons, same lines as the PDF) and page dividers
+       between the three printed pages. Desktop keeps the page-flip
+       reader and the zoom lightbox; the header drops its nav links so
+       panels start higher. */
+    .phone-strip { display: none; }
+    @media (max-width: 759px) {
+      .comic-stage, .comic-meter, .comic-note { display: none; }
+      .phone-strip { display: block; max-width: 480px; margin: 0 auto; }
+    }
     @media (max-width: 640px) {
-      .comic-stage { gap: 8px; }
-      .comic-nav { width: 44px; height: 44px; font-size: 1.2rem; }
-      .comic-nav svg { width: 17px; height: 17px; }
+      .site-nav { display: none; }
+      .site-header { padding: 8px 14px; }
+      .site-header .btn-nav { margin-left: auto; padding: 7px 13px; font-size: 0.85rem; }
+      .comic-head { margin-bottom: 16px; }
+      .phone-strip .pgdiv {
+        display: flex; align-items: center; gap: 10px;
+        margin: 24px 0 16px; color: var(--forest);
+        font-family: var(--font-head); font-weight: 800; font-size: 0.82rem;
+        text-transform: uppercase; letter-spacing: 1.2px;
+      }
+      .phone-strip .pgdiv::before, .phone-strip .pgdiv::after {
+        content: ""; flex: 1; border-top: 2px dashed rgba(27, 94, 32, 0.35);
+      }
+      .phone-strip .panel { margin: 0 0 24px; }
+      .phone-strip .panel img {
+        display: block; width: 100%; height: auto;
+        border: 3px solid var(--forest); border-radius: 12px;
+        background: var(--paper);
+        box-shadow: 5px 6px 0 rgba(27, 94, 32, 0.14);
+      }
+      /* caption box overlaps the panel's bottom-left like the print cap */
+      .phone-strip .cap {
+        display: inline-block; position: relative; z-index: 1;
+        margin: -10px 0 0 10px;
+        background: var(--forest); color: var(--cream);
+        font-weight: 700; font-size: 0.88rem; line-height: 1.3;
+        padding: 5px 11px; border-radius: 8px;
+        box-shadow: 2px 3px 0 rgba(16, 64, 26, 0.2);
+      }
+      .phone-strip .balloon {
+        position: relative; max-width: 92%;
+        margin: 11px auto 0;
+        background: #fff; border: 2.5px solid var(--forest);
+        border-radius: 14px; padding: 8px 13px 9px;
+        font-size: 0.98rem; line-height: 1.35; color: var(--ink);
+      }
+      .phone-strip .balloon::after {
+        /* diamond tail: two bordered sides of a rotated square */
+        content: ""; position: absolute; bottom: -8.5px; left: 26px;
+        width: 13px; height: 13px; background: #fff;
+        border-right: 2.5px solid var(--forest);
+        border-bottom: 2.5px solid var(--forest);
+        transform: rotate(45deg);
+      }
+      .phone-strip .tail-br::after { left: auto; right: 26px; }
+      .phone-strip .balloon .who {
+        display: block; font-family: var(--font-head); font-weight: 800;
+        font-size: 0.7rem; letter-spacing: 0.5px; text-transform: uppercase;
+        color: var(--forest); margin-bottom: 1px;
+      }
+      .phone-strip .endcap {
+        text-align: center; margin: 4px 0 4px;
+        background: linear-gradient(165deg, #2e7d32, var(--forest) 52%, var(--forest-deep));
+        border: 3px solid var(--gold); border-radius: 16px;
+        padding: 16px 14px 14px;
+        box-shadow: 5px 6px 0 rgba(16, 64, 26, 0.16);
+      }
+      .phone-strip .endcap .big {
+        margin: 0; font-family: var(--font-head); font-weight: 800;
+        font-size: 1.25rem; color: var(--gold); letter-spacing: 0.5px;
+      }
+      .phone-strip .endcap .small {
+        margin: 7px 0 0; color: var(--cream); font-size: 0.9rem; line-height: 1.4;
+      }
+      .comic-cta { margin-top: 18px; }
     }
 
     /* ---- tap-to-zoom lightbox: little screens read the panels up close ---- */
@@ -186,13 +262,100 @@
           </button>
         </div>
 
+        <!-- phones read the story panel by panel: the same 12 panels the
+             print pages are built from, stacked full-width with the exact
+             print lettering (caption boxes + balloons). Page dividers
+             keep the 3-page structure; the desktop reader above is
+             display:none at this width. -->
+        <div class="phone-strip" aria-label="The Big Bin Adventure - all panels">
+          <div class="pgdiv">Page 1 · The day the park got trashed</div>
+          <figure class="panel">
+            <img src="/img/panels/panel-01.webp" width="900" height="675" decoding="async"
+                 alt="Ranger Kid and Deputy Eco walk happily through Sunnybrook Park on a sunny day"/>
+            <figcaption class="cap">Sunnybrook Park. The best place in the whole town… until today!</figcaption>
+          </figure>
+          <figure class="panel">
+            <img src="/img/panels/panel-02.webp" width="900" height="675" decoding="async"
+                 alt="Deputy Eco gasps at a park path littered with cans, bottles and plastic bags, a sad little bird nearby"/>
+            <figcaption class="cap">Overnight, the park became a plastic jungle!</figcaption>
+            <div class="balloon tail-bl"><span class="who">Deputy Eco</span>Oh no! Look at all THAT!</div>
+          </figure>
+          <figure class="panel">
+            <img src="/img/panels/panel-03.webp" width="900" height="900" decoding="async"
+                 alt="Ranger Kid raises a determined fist among scattered plastic bottles"/>
+            <div class="balloon tail-br"><span class="who">Ranger Kid</span>This is NOT okay! Plastic hurts birds, fish and the whole planet!</div>
+          </figure>
+          <figure class="panel">
+            <img src="/img/panels/panel-04.webp" width="900" height="900" decoding="async"
+                 alt="Deputy Eco shrugs with open hands, looking worried"/>
+            <div class="balloon tail-br"><span class="who">Deputy Eco</span>We can’t clean it all alone… we need a HERO!</div>
+          </figure>
+
+          <div class="pgdiv">Page 2 · A hero? Who, me?</div>
+          <figure class="panel">
+            <img src="/img/panels/panel-05.webp" width="900" height="900" decoding="async"
+                 alt="Ranger Kid points straight at the reader in front of a golden starburst"/>
+            <figcaption class="cap">The ranger looked straight at YOU!</figcaption>
+            <div class="balloon tail-bl"><span class="who">Ranger Kid</span>YOU! Yes, YOU! Will you join the Eco Rangers?</div>
+          </figure>
+          <figure class="panel">
+            <img src="/img/panels/panel-06.webp" width="900" height="675" decoding="async"
+                 alt="The rangers and the bin buddy plan around a table in their clubhouse"/>
+            <div class="balloon tail-br"><span class="who">Deputy Eco</span>Welcome aboard, Ranger! Here comes our five-day plan!</div>
+          </figure>
+          <figure class="panel">
+            <img src="/img/panels/panel-07.webp" width="900" height="900" decoding="async"
+                 alt="Ranger Kid paints and stickers a cardboard box into a recycling bin at the kitchen table"/>
+            <figcaption class="cap">Day 1: Build your own bin!</figcaption>
+            <div class="balloon tail-bl"><span class="who">Ranger Kid</span>A cereal box makes a GREAT bin!</div>
+          </figure>
+          <figure class="panel">
+            <img src="/img/panels/panel-08.webp" width="900" height="900" decoding="async"
+                 alt="The blue bin buddy stands proudly in a tidy kitchen corner"/>
+            <figcaption class="cap">Day 2: Pick its spot!</figcaption>
+            <div class="balloon tail-br"><span class="who">Bin Buddy</span>Best seat in the house!</div>
+          </figure>
+
+          <div class="pgdiv">Page 3 · Mission days!</div>
+          <figure class="panel">
+            <img src="/img/panels/panel-09.webp" width="900" height="900" decoding="async"
+                 alt="Ranger Kid draws huge bold shapes on a poster with a fat marker"/>
+            <figcaption class="cap">Day 3: Make a BIG label!</figcaption>
+            <div class="balloon tail-br"><span class="who">Ranger Kid</span>Fat markers! HUGE letters!</div>
+          </figure>
+          <figure class="panel">
+            <img src="/img/panels/panel-10.webp" width="900" height="900" decoding="async"
+                 alt="A smiling grandmother gives a thumbs up as Ranger Kid presents the bin"/>
+            <figcaption class="cap">Day 4: Show a grown-up!</figcaption>
+            <div class="balloon tail-br"><span class="who">Gran</span>Magnificent, Ranger!</div>
+          </figure>
+          <figure class="panel">
+            <img src="/img/panels/panel-11.webp" width="900" height="900" decoding="async"
+                 alt="Ranger Kid takes a selfie with the grinning blue bin, flash sparkling"/>
+            <figcaption class="cap">Day 5: Snap your proof!</figcaption>
+            <div class="balloon tail-bl"><span class="who">Ranger Kid</span>Everyone smile… PLASTIC!</div>
+          </figure>
+          <figure class="panel">
+            <img src="/img/panels/panel-12.webp" width="900" height="675" decoding="async"
+                 alt="The rangers pin a golden rosette badge on a proud new ranger under a rainbow"/>
+            <figcaption class="cap">A new Climate Champion is born!</figcaption>
+            <div class="balloon tail-bl"><span class="who">Ranger Kid</span>Welcome to the team, Ranger!</div>
+          </figure>
+
+          <div class="endcap">
+            <p class="big">YOUR TURN, RANGER!</p>
+            <p class="small">Take the five-day challenge: build a bin, park it, label it,
+              show a grown-up, snap your proof — and earn YOUR Climate Champion badge!</p>
+          </div>
+        </div>
+
         <div class="comic-meter" role="tablist" aria-label="Comic pages">
           <button class="comic-dot" type="button" data-page="0" aria-label="Page 1" aria-current="true"></button>
           <button class="comic-dot" type="button" data-page="1" aria-label="Page 2"></button>
           <button class="comic-dot" type="button" data-page="2" aria-label="Page 3"></button>
           <span class="comic-count" id="comic-count">Page 1 of 3</span>
         </div>
-        <p class="comic-note" style="margin-top:6px;">
+        <p class="comic-note" style="margin-top:6px;" data-narrow="Scroll — the story reads one panel at a time 🔍">
           Tap the page to read it up close&nbsp;🔍 — tap anywhere to come back.
         </p>
 
@@ -303,6 +466,17 @@
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape") closeZoom();
       });
+      // narrow screens: the strip replaces the flip reader, and the
+      // zoom note swaps for a scroll hint (tiny JS, no matchMedia state
+      // to keep in sync — one line per width change)
+      var note = document.querySelector(".comic-note[data-narrow]");
+      function syncNote() {
+        if (!note) return;
+        note.textContent = window.innerWidth <= 759
+          ? note.dataset.narrow : "Tap the page to read it up close \uD83D\uDD0D — tap anywhere to come back.";
+      }
+      syncNote();
+      window.addEventListener("resize", syncNote);
     })();
   </script>
 </body>
