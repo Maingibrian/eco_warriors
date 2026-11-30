@@ -2589,6 +2589,13 @@ input::placeholder { color: #a9b598; }
     padding: 3px 8px; white-space: nowrap;
   }
 }
+/* tiny phones (≤359px): the side-by-side row leaves the sign ~156px
+   wide and every line wraps; stack it instead — full-width sign (title
+   back on one line), cover teaser centered underneath */
+@media (max-width: 359px) {
+  #comic .win-banner { grid-template-columns: 1fr; justify-items: center; gap: 14px; }
+  #comic .win-board { text-align: center; width: 100%; }
+}
 .comic-banner .peek-boy { transform: translateX(-9%); }
 @media (prefers-reduced-motion: no-preference) {
   .js .comic-banner.in .peek-boy {
