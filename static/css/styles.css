@@ -2537,43 +2537,29 @@ input::placeholder { color: #a9b598; }
 #game .win-peek { height: clamp(112px, 21vw, 230px); }
 @media (max-width: 899px) { #game .win-peek { display: none; } }
 
-/* ---- comic banner: the pair reads ONE comic together — the girl's open
-   book bridges both figures and the boy points at it — so they peek as a
-   single cutout standing behind the board, belt-up, the book leaning on
-   its top edge. The gold border hides the waist cut, everything visible
-   stays above the board and no title collision is possible at any width.
-   The banner's extra top margin gives the pair headroom inside the
-   section (sections clip overflow). */
-.comic-banner { margin-top: 88px; }
-.comic-banner .comic-pair {
-  position: absolute; z-index: 0;
-  left: 0; right: 0; margin: auto;
-  bottom: calc(100% - 40px);
-  width: 260px; height: auto;
-  pointer-events: none;
-  transform-origin: 50% 100%;
-  filter: drop-shadow(0 6px 10px rgba(16, 64, 26, 0.28));
-}
-/* two zones, aligned with the section padding breakpoint at 760px where
-   the headroom budget above the banner drops from 68px to 52px: phones
-   and tablets show the 260px pair (rises ~102px, budget 104px), wider
-   screens scale it 304-340px (rises ~126-145px, budget 156px). Sections
-   clip overflow, so each zone keeps a few px spare. */
-@media (min-width: 761px) {
-  .comic-banner .comic-pair { width: clamp(304px, 40vw, 340px); }
-}
-@media (max-width: 760px) { .comic-banner { margin-top: 52px; } }
+/* ---- comic banner: this art can't be belt-split like the game kids —
+   the girl's open comic and the boy's pointing hand interlock between
+   them — so each crop keeps its own props and the pair stands ON the
+   short board face flanking the title (board 135px, hats ~15px below the
+   top edge). Sized to the free side zones (title spans x 124..496 of the
+   640px board): girl 136px wide at left with a -9% slide so her comic
+   clears the text, boy 103px at right. Below 900px the board outgrows
+   them, same cutoff as #game. The girl needs her own pop-in keyframes
+   because peekInBoy hardcodes the -6% slide. ---- */
+#comic .win-peek { height: clamp(112px, 19vw, 120px); }
+@media (max-width: 899px) { #comic .win-peek { display: none; } }
+.comic-banner .peek-boy { transform: translateX(-9%); }
 @media (prefers-reduced-motion: no-preference) {
-  .js .comic-banner.in .comic-pair {
-    animation: pairIn 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) 0.5s both,
+  .js .comic-banner.in .peek-boy {
+    animation: comicPeekInL 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) 0.5s both,
                peekSway 4.6s ease-in-out 1.7s infinite;
   }
 }
-@keyframes pairIn {
-  from { opacity: 0; transform: translateY(30px) scale(0.55); }
+@keyframes comicPeekInL {
+  from { opacity: 0; transform: translateX(-9%) translateY(30px) scale(0.55); }
   35%  { opacity: 1; }
-  62%  { transform: translateY(-6px) scale(1.06); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
+  62%  { transform: translateX(-9%) translateY(-6px) scale(1.1); }
+  to   { opacity: 1; transform: translateX(-9%) translateY(0) scale(1); }
 }
 
 /* ---- first-scroll entrance: the sign swings up, the title fades in,
@@ -2584,8 +2570,7 @@ input::placeholder { color: #a9b598; }
   .js .win-banner .win-board,
   .js .win-banner .eyebrow,
   .js .win-banner .win-board h2,
-  .js .win-banner .win-peek,
-  .js .win-banner .comic-pair { opacity: 0; }
+  .js .win-banner .win-peek { opacity: 0; }
   .js .win-banner.in .win-board {
     animation: winBoardIn 0.6s cubic-bezier(0.3, 1.4, 0.42, 1) both;
     transform-origin: 50% 96%;            /* swung up from below, like held up */
