@@ -2540,14 +2540,30 @@ input::placeholder { color: #a9b598; }
 /* ---- comic banner: this art can't be belt-split like the game kids —
    the girl's open comic and the boy's pointing hand interlock between
    them — so each crop keeps its own props and the pair stands ON the
-   short board face flanking the title (board 135px, hats ~15px below the
-   top edge). Sized to the free side zones (title spans x 124..496 of the
-   640px board): girl 136px wide at left with a -9% slide so her comic
-   clears the text, boy 103px at right. Below 900px the board outgrows
-   them, same cutoff as #game. The girl needs her own pop-in keyframes
-   because peekInBoy hardcodes the -6% slide. ---- */
-#comic .win-peek { height: clamp(112px, 19vw, 120px); }
-@media (max-width: 899px) { #comic .win-peek { display: none; } }
+   board face flanking the title. The title is fluid (clamp 1.7-2.9rem),
+   so the free side zones shrink with the viewport and the kids scale
+   with them (17vw, girl keeps a -9% slide to clear the text; her own
+   pop-in keyframes exist because peekInBoy hardcodes -6%). Below 460px
+   the zones get narrower than the girl even at floor size, so the
+   arrangement flips: the kids drop BEHIND the board (z-index 0) and
+   peek over its top edge like the game kids do on desktop — only hats
+   and brows rise (~36px, computed via the bottom calc so the rise stays
+   constant as the board height changes), bodies and the belt cut hide
+   behind the board face, and no title collision is possible at any
+   width. Sections clip overflow; the 36px rise + 10px margin fits the
+   52px phone headroom budget. ---- */
+#comic .win-peek { height: clamp(72px, 17vw, 120px); }
+@media (max-width: 459px) {
+  #comic .win-peek {
+    height: clamp(88px, 23vw, 100px);
+    top: -36px;                /* pin the rise: 36px of hats/brows above
+                                  the edge, independent of the board's
+                                  height (the title wraps on small phones,
+                                  so a bottom-offset calc drifts) */
+    bottom: auto;
+    z-index: 0;
+  }
+}
 .comic-banner .peek-boy { transform: translateX(-9%); }
 @media (prefers-reduced-motion: no-preference) {
   .js .comic-banner.in .peek-boy {
