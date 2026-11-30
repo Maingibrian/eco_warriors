@@ -2529,6 +2529,13 @@ input::placeholder { color: #a9b598; }
 }
 .peek-boy { left: 0; transform: translateX(-6%); }
 .peek-girl { right: 0; transform: translateX(4%); }
+/* the game banner's board runs taller than the others (longer title), so
+   its rangers need a step more height for their hats to clear the top
+   edge like the hero/friends signs do (~36px above). Below 900px the
+   board outgrows them and their bodies land on the title text — the
+   same cutoff where the leaderboard rangers step out of the band */
+#game .win-peek { height: clamp(112px, 21vw, 230px); }
+@media (max-width: 899px) { #game .win-peek { display: none; } }
 
 /* ---- first-scroll entrance: the sign swings up, the title fades in,
    then each ranger pops onto their edge (boy first, girl right after)
