@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!-- Served by the service worker when a navigation fails and the page
+     is not in the cache. Self-contained by design: it must render even
+     if styles.css is not cached yet (first visit, offline install). -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>You're offline, Ranger! · Eco Rangers</title>
+  <meta name="description" content="The Eco Rangers app works offline for pages you have already visited."/>
+  <meta name="robots" content="noindex"/>
+  <link rel="icon" type="image/png" href="/img/favicon.png"/>
+  <link rel="manifest" href="/manifest.webmanifest"/>
+  <meta name="theme-color" content="#1b5e20"/>
+  <link rel="apple-touch-icon" sizes="180x180" href="/img/icons/apple-touch-icon.png"/>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      padding: 24px; text-align: center; color: #fffdf6;
+      background: radial-gradient(120% 120% at 50% 0%, #2e7d32 0%, #1b5e20 55%, #10401a 100%);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    main { max-width: 560px; }
+    .kicker {
+      font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      font-size: 0.9rem; color: #ffc107; margin: 0 0 10px;
+    }
+    h1 {
+      margin: 0 0 14px; font-size: clamp(2.1rem, 8vw, 3.2rem); line-height: 1.05;
+      color: #f7f1e1; text-shadow: 0 3px 0 rgba(16, 64, 26, 0.55);
+    }
+    p.copy { font-size: 1.1rem; line-height: 1.6; color: #dfe9d8; margin: 0 0 26px; }
+    .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 0; }
+    .btn {
+      display: inline-block; font-weight: 800; font-size: 1.05rem;
+      text-decoration: none; padding: 12px 26px; border-radius: 999px;
+      border: 3px solid #10401a; cursor: pointer;
+    }
+    .btn.primary { background: #ffc107; color: #10401a; box-shadow: 0 4px 0 #c79100; }
+    .btn.ghost { background: transparent; color: #f7f1e1; border-color: rgba(247, 241, 225, 0.6); }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="kicker">★ Eco Rangers</p>
+    <h1>You're offline, Ranger!</h1>
+    <p class="copy">The park's Wi-Fi is resting under a tree. Pages you have already
+    visited — the comic, the game rules, your badge — still work without a signal.
+    New adventures need the internet back.</p>
+    <p class="btns">
+      <a class="btn primary" href="/">Try again</a>
+      <a class="btn ghost" href="/comic.html">Read the comic</a>
+    </p>
+  </main>
+</body>
+</html>

@@ -9,10 +9,18 @@
   <meta property="og:description" content="Three pages, twelve panels, five missions — read the origin story of the Eco Rangers."/>
   <meta property="og:image" content="/img/comic-cover.webp"/>
   <link rel="icon" type="image/png" href="/img/favicon.png"/>
+  <link rel="icon" type="image/png" sizes="192x192" href="/img/icons/icon-192.png"/>
+  <link rel="manifest" href="/manifest.webmanifest"/>
+  <meta name="theme-color" content="#1b5e20"/>
+  <link rel="apple-touch-icon" sizes="180x180" href="/img/icons/apple-touch-icon.png"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-title" content="Eco Rangers"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="/css/styles.css?v=3"/>
+  <link rel="stylesheet" href="/css/styles.css?v=4"/>
   <style>
     /* ---- page header (this page has one; the one-pager does not) ---- */
     .site-header {
@@ -389,6 +397,9 @@
       <div class="footer-note">
         <h4>Good to know</h4>
         <p>A fun, safe place for young rangers — no ads, no tracking, just recycling.</p>
+        <!-- PWA install pill: js/pwa.js unhides it when the browser offers
+             installation (Android/desktop Chromium); hidden everywhere else -->
+        <button class="pwa-install" type="button" hidden>Install the app ⬇</button>
         <p class="footer-copy">© 2026 Eco Rangers · The 5-Day Recycling Challenge</p>
       </div>
     </div>
@@ -479,5 +490,6 @@
       window.addEventListener("resize", syncNote);
     })();
   </script>
+  <script src="/js/pwa.js"></script>
 </body>
 </html>

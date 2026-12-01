@@ -2846,3 +2846,19 @@ input::placeholder { color: #a9b598; }
 }
 
 @keyframes bdMarch { to { stroke-dashoffset: -16; } }
+
+/* ------------------------------------------------------ PWA install pill
+ * Hidden until the browser fires beforeinstallprompt (js/pwa.js);
+ * [hidden] needs its own rule because the base rule sets display. */
+.pwa-install {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-head); font-weight: 800; font-size: 1.02rem;
+  color: var(--forest-deep); background: var(--gold);
+  border: 3px solid var(--forest-deep); border-radius: 999px;
+  padding: 9px 22px; margin-top: 12px; cursor: pointer;
+  box-shadow: 0 4px 0 var(--gold-shadow);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.pwa-install:hover { transform: translateY(-2px); }
+.pwa-install:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--gold-shadow); }
+.pwa-install[hidden] { display: none; }
