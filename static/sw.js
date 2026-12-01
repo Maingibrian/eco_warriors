@@ -28,7 +28,7 @@
  */
 "use strict";
 
-var VERSION = "eco-rangers-v1";
+var VERSION = "eco-rangers-v2";
 
 const PRECACHE = [
     "/",
@@ -45,7 +45,7 @@ const PRECACHE = [
     "/audio/voice-yes.mp3",
     "/challenge.html",
     "/comic.html",
-    "/css/styles.css?v=4",
+    "/css/styles.css?v=5",
     "/fonts/baloo2-var.woff2",
     "/fonts/lilitaone-latin.woff2",
     "/img/badge-sample.svg",
@@ -103,7 +103,7 @@ const PRECACHE = [
     "/img/win-peek-girl.webp",
     "/index.html",
     "/js/app.js",
-    "/js/pwa.js",
+    "/js/pwa.js?v=2",
     "/js/tune.js",
     "/login.html",
     "/manifest.webmanifest",
@@ -115,7 +115,22 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(VERSION)
-      .then((cache) => cache.addAll(PRECACHE))
+      .then((cache) =>
+        Promise.all(
+          PRECACHE.map((url) =>
+            cache.match(url).then(
+              (hit) =>
+                hit || // keeps a failed install resumable
+                // cache: 'reload' skips the HTTP cache: a version bump
+                // must never precache yesterday's bytes
+                fetch(new Request(url, { cache: "reload" })).then((res) => {
+                  if (!res.ok) throw new Error("precache failed: " + url);
+                  return cache.put(url, res);
+                })
+            )
+          )
+        )
+      )
       .then(() => self.skipWaiting())
   );
 });
@@ -202,6 +217,11 @@ self.addEventListener("fetch", (event) => {
 
   // anything else cross-origin: straight to the network
   if (url.origin !== self.location.origin) return;
+
+  // a cache-bypassing fetch (req.cache 'reload'/'no-store' — a future
+  // version's install uses 'reload') must never be answered from this
+  // cache, or it would poison the new precache with this version's bytes
+  if (req.cache === "reload" || req.cache === "no-store") return;
 
   // same-origin assets: cache first, runtime fill (PDFs, audio, video…)
   event.respondWith(

@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="/css/styles.css?v=4"/>
+  <link rel="stylesheet" href="/css/styles.css?v=5"/>
   <style>
     /* ---- page header (this page has one; the one-pager does not) ---- */
     .site-header {
@@ -397,9 +397,9 @@
       <div class="footer-note">
         <h4>Good to know</h4>
         <p>A fun, safe place for young rangers — no ads, no tracking, just recycling.</p>
-        <!-- PWA install pill: js/pwa.js unhides it when the browser offers
-             installation (Android/desktop Chromium); hidden everywhere else -->
-        <button class="pwa-install" type="button" hidden>Install the app ⬇</button>
+        <!-- PWA download button: js/pwa.js opens the browser's install
+             sheet, or the how-to-install dialog where there is no sheet -->
+        <button class="pwa-install" data-pwa-install type="button" hidden>Download the app ⬇</button>
         <p class="footer-copy">© 2026 Eco Rangers · The 5-Day Recycling Challenge</p>
       </div>
     </div>
@@ -490,6 +490,6 @@
       window.addEventListener("resize", syncNote);
     })();
   </script>
-  <script src="/js/pwa.js"></script>
+  <script src="/js/pwa.js?v=2"></script>
 </body>
 </html>
