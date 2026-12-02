@@ -351,14 +351,18 @@
 
   // ------------------------------------------------------------- easter egg
   // Hover (or tap) the hero logo: the rangers step aside, a bottle gets
-  // sorted into their bin, and they pop right back.
+  // sorted into their bin, and they pop right back. It plays ONCE per
+  // visit — the first hover or tap wins, and after that the logo stays
+  // calm instead of popping on every mouse pass.
   $$(".logo-egg").forEach(function (egg) {
     var settle = null;
+    var played = false;
     egg.addEventListener("mouseenter", play);
     egg.addEventListener("click", play);
     function play() {
+      if (played) return;                            // once per visit
       if (reduceMotion) return;                      // the gag is pure motion
-      if (egg.classList.contains("playing")) return; // one gag at a time
+      played = true;
       egg.classList.add("playing");
       // the landing "boop-beep… plop!" rings as the bottle meets the bin
       if (window.EcoTune) setTimeout(function () { EcoTune.egg(); }, 1350);

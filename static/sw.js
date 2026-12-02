@@ -28,7 +28,7 @@
  */
 "use strict";
 
-var VERSION = "eco-rangers-v2";
+var VERSION = "eco-rangers-v4";
 
 const PRECACHE = [
     "/",
@@ -45,7 +45,7 @@ const PRECACHE = [
     "/audio/voice-yes.mp3",
     "/challenge.html",
     "/comic.html",
-    "/css/styles.css?v=5",
+    "/css/styles.css?v=6",
     "/fonts/baloo2-var.woff2",
     "/fonts/lilitaone-latin.woff2",
     "/img/badge-sample.svg",
@@ -102,7 +102,7 @@ const PRECACHE = [
     "/img/win-peek-boy.webp",
     "/img/win-peek-girl.webp",
     "/index.html",
-    "/js/app.js",
+    "/js/app.js?v=2",
     "/js/pwa.js?v=2",
     "/js/tune.js",
     "/login.html",
@@ -121,9 +121,18 @@ self.addEventListener("install", (event) => {
             cache.match(url).then(
               (hit) =>
                 hit || // keeps a failed install resumable
-                // cache: 'reload' skips the HTTP cache: a version bump
-                // must never precache yesterday's bytes
-                fetch(new Request(url, { cache: "reload" })).then((res) => {
+                // cache:'reload' skips the HTTP cache and the __sw query
+                // defeats If-Modified-Since: together they guarantee a
+                // full 200 — a conditional fetch can come back 304 (not
+                // ok), which would fail the whole install for one URL.
+                // Stored under the CLEAN url; the query only lives on
+                // the wire.
+                fetch(
+                  new Request(
+                    url + (url.includes("?") ? "&" : "?") + "__sw=" + VERSION,
+                    { cache: "reload" }
+                  )
+                ).then((res) => {
                   if (!res.ok) throw new Error("precache failed: " + url);
                   return cache.put(url, res);
                 })
@@ -227,7 +236,18 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     caches.match(req).then((hit) => {
       if (hit) return hit;
-      return fetch(req).then((res) => {
+      // fill with an UNCONDITIONAL request: a plain fetch can revalidate
+      // to a 304 (not 200), and this branch only caches 200s — the css
+      // once fell through exactly that hole and the page went offline-
+      // unstyled. The __swfill query defeats the conditionals. Range
+      // requests (media players) keep their own URL: a 200 full body
+      // would break seeking, and 206s are never cached anyway.
+      var fill = req.headers.has("range")
+        ? req
+        : new Request(
+            req.url + (req.url.includes("?") ? "&" : "?") + "__swfill=1"
+          );
+      return fetch(fill).then((res) => {
         // 200 only: never cache 206 partials (range requests from the
         // audio/video players) or error pages
         if (res.status === 200) {
