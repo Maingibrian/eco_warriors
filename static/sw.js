@@ -28,7 +28,7 @@
  */
 "use strict";
 
-var VERSION = "eco-rangers-v6";
+var VERSION = "eco-rangers-v7";
 
 const PRECACHE = [
     "/",
@@ -45,7 +45,7 @@ const PRECACHE = [
     "/audio/voice-yes.mp3",
     "/challenge.html",
     "/comic.html",
-    "/css/styles.css?v=7",
+    "/css/styles.css?v=8",
     "/fonts/baloo2-var.woff2",
     "/fonts/lilitaone-latin.woff2",
     "/img/badge-sample.svg",
@@ -60,18 +60,15 @@ const PRECACHE = [
     "/img/comic-page-3.webp",
     "/img/comic-peek-left.webp",
     "/img/comic-peek-right.webp",
-    "/img/comic-scene.webp",
     "/img/day1-build.webp",
     "/img/day2-place.webp",
     "/img/day3-label.webp",
     "/img/day4-girl.webp",
     "/img/day5-photo.webp",
     "/img/favicon.png",
-    "/img/friends-scene.webp",
     "/img/game-cover.webp",
     "/img/game-peek-left.webp",
     "/img/game-peek-right.webp",
-    "/img/game-scene.webp",
     "/img/girl-hello.webp",
     "/img/girl-invite.webp",
     "/img/hero-landscape.webp",
@@ -102,7 +99,8 @@ const PRECACHE = [
     "/img/panels/panel-11.webp",
     "/img/panels/panel-12.webp",
     "/img/pastel-band-bg.webp",
-    "/img/trail-scene.webp",
+    "/img/screenshots/shot-deck.png",
+    "/img/screenshots/shot-home.png",
     "/img/win-peek-boy.webp",
     "/img/win-peek-girl.webp",
     "/index.html",
@@ -187,7 +185,12 @@ self.addEventListener("fetch", (event) => {
       fetch(req)
         .then((res) => {
           if (res.ok) {
-            caches.open(VERSION).then((cache) => cache.put(req, res.clone()));
+            caches
+              .open(VERSION)
+              .then((cache) => cache.put(req, res.clone()))
+              .catch(function (e) {
+                console.error("[sw] nav put failed " + req.url + " :: " + e);
+              });
           }
           return res;
         })
@@ -268,7 +271,12 @@ self.addEventListener("fetch", (event) => {
         // 200 only: never cache 206 partials (range requests from the
         // audio/video players) or error pages
         if (res.status === 200) {
-          caches.open(VERSION).then((cache) => cache.put(req, res.clone()));
+          caches
+            .open(VERSION)
+            .then((cache) => cache.put(req, res.clone()))
+            .catch(function (e) {
+              console.error("[sw] fill put failed " + req.url + " :: " + e);
+            });
         }
         return res;
       });

@@ -60,6 +60,19 @@
 
 html { scroll-behavior: smooth; overflow-x: clip; }
 
+/* --- Android / touch polish ---------------------------------------- */
+/* no grey flash on taps (the site draws its own hover/active states) */
+html { -webkit-tap-highlight-color: transparent; }
+/* taps act instantly: no double-tap-zoom delay on the deck and buttons */
+a, button, label, input, select, textarea, summary, [role="button"] {
+  touch-action: manipulation;
+}
+/* running as an installed app: no pull-to-refresh fighting the deck's
+   vertical swipes — in a browser tab the normal page behavior stays */
+@media all and (display-mode: standalone) {
+  html { overscroll-behavior-y: none; }
+}
+
 body {
   margin: 0;
   font-family: var(--font-head);
@@ -376,39 +389,34 @@ a { color: var(--green); }
 .missions { overflow: clip; }
 @media (max-width: 760px) {
   /* On phones the missions deck is a full-screen player — the
-     five-day trail itself (dashed path, milestone flags and the
-     collectibles) runs along the bottom behind it. Desktop keeps
-     its own playground scene (min-width: 761px block below). */
+     scoreboard's paper-dot grain gives it a seamless floor, a step
+     cozier than flat cream. Desktop keeps its own playground scene
+     (min-width: 761px block below). */
   .missions {
     background-color: var(--cream);
-    background-image: url("/img/trail-scene.webp");
-    background-repeat: no-repeat;
-    background-position: center bottom;
-    background-size: 100% auto;
+    background-image: radial-gradient(#e8e1cf 1.4px, transparent 1.4px);
+    background-size: 24px 24px;
   }
 }
-/* the board-game field gets a play-print: pips, crosses, rings and
-   a gold burst — a playmat patterned all over. #game and #comic
-   share .game-section but each keeps its own print. */
+/* the board-game field in the scoreboard's paper language, squared up
+   for the game: a faint green playing-grid, like the mat the tile
+   path is painted on. #game and #comic share .game-section but each
+   keeps its own grain. */
 #game {
   background-color: var(--cream);
-  /* the giant floor game itself: winding tiles, dice and bins as a
-     LOW STRIP in a reserved stage band — the rules column above it
-     ends clear of the art, so every line stays on pale cream */
-  background-image: url("/img/game-scene.webp");
-  background-repeat: no-repeat;
-  background-position: center bottom;
-  background-size: 100% auto;
-  padding-bottom: clamp(140px, 24vw, 340px);
+  background-image:
+    linear-gradient(rgba(27, 94, 32, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(27, 94, 32, 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
 }
-/* the comic world: empty speech bubbles, star bursts and blank
-   panels drifting along the bottom of the section */
+/* the comic section in the scoreboard's plain paper grain, one shade
+   lighter and a touch sparser than the hall of fame — enough to feel
+   like Sunday-paper, quiet enough that the small gray story copy
+   stays crisp over it */
 #comic {
   background-color: var(--cream);
-  background-image: url("/img/comic-scene.webp");
-  background-repeat: no-repeat;
-  background-position: center bottom;
-  background-size: 100% auto;
+  background-image: radial-gradient(#ece5d4 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
 }
 
 .eyebrow {
@@ -1345,12 +1353,12 @@ input::placeholder { color: #a9b598; }
 /* ------------------------------------------------------------- friends */
 
 .friends-section {
-  /* the rangers parade: the whole gang crossing pastel hills behind
-     the cards — art baked toward the page cream and the sky kept
-     plain so the cards stay readable; the top of the art fades into
-     the wash above, no seam between sections */
+  /* the scoreboard's certificate grain, minted: the same paper-dot
+     grid the hall of fame wears, tuned a step greener over the soft
+     cream-to-mint wash — quiet enough that the character cards own
+     the stage */
   background:
-    url("/img/friends-scene.webp") center bottom / 100% auto no-repeat,
+    radial-gradient(#dbe7d2 1.4px, transparent 1.4px) 0 0 / 26px 26px,
     linear-gradient(180deg, var(--cream), #eef6e4 18%, #eef6e4 82%, var(--cream));
 }
 .friend-grid {
