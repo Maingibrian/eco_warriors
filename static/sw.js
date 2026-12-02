@@ -28,7 +28,7 @@
  */
 "use strict";
 
-var VERSION = "eco-rangers-v4";
+var VERSION = "eco-rangers-v6";
 
 const PRECACHE = [
     "/",
@@ -45,7 +45,7 @@ const PRECACHE = [
     "/audio/voice-yes.mp3",
     "/challenge.html",
     "/comic.html",
-    "/css/styles.css?v=6",
+    "/css/styles.css?v=7",
     "/fonts/baloo2-var.woff2",
     "/fonts/lilitaone-latin.woff2",
     "/img/badge-sample.svg",
@@ -60,15 +60,18 @@ const PRECACHE = [
     "/img/comic-page-3.webp",
     "/img/comic-peek-left.webp",
     "/img/comic-peek-right.webp",
+    "/img/comic-scene.webp",
     "/img/day1-build.webp",
     "/img/day2-place.webp",
     "/img/day3-label.webp",
     "/img/day4-girl.webp",
     "/img/day5-photo.webp",
     "/img/favicon.png",
+    "/img/friends-scene.webp",
     "/img/game-cover.webp",
     "/img/game-peek-left.webp",
     "/img/game-peek-right.webp",
+    "/img/game-scene.webp",
     "/img/girl-hello.webp",
     "/img/girl-invite.webp",
     "/img/hero-landscape.webp",
@@ -99,6 +102,7 @@ const PRECACHE = [
     "/img/panels/panel-11.webp",
     "/img/panels/panel-12.webp",
     "/img/pastel-band-bg.webp",
+    "/img/trail-scene.webp",
     "/img/win-peek-boy.webp",
     "/img/win-peek-girl.webp",
     "/index.html",
@@ -125,11 +129,19 @@ self.addEventListener("install", (event) => {
                 // defeats If-Modified-Since: together they guarantee a
                 // full 200 — a conditional fetch can come back 304 (not
                 // ok), which would fail the whole install for one URL.
+                // The query is unique per ATTEMPT (Date.now): even the
+                // bust URL itself would otherwise be HTTP-cached and
+                // revalidated to a 304 on a retried install.
                 // Stored under the CLEAN url; the query only lives on
                 // the wire.
                 fetch(
                   new Request(
-                    url + (url.includes("?") ? "&" : "?") + "__sw=" + VERSION,
+                    url +
+                      (url.includes("?") ? "&" : "?") +
+                      "__sw=" +
+                      VERSION +
+                      "-" +
+                      Date.now(),
                     { cache: "reload" }
                   )
                 ).then((res) => {
@@ -239,13 +251,18 @@ self.addEventListener("fetch", (event) => {
       // fill with an UNCONDITIONAL request: a plain fetch can revalidate
       // to a 304 (not 200), and this branch only caches 200s — the css
       // once fell through exactly that hole and the page went offline-
-      // unstyled. The __swfill query defeats the conditionals. Range
-      // requests (media players) keep their own URL: a 200 full body
-      // would break seeking, and 206s are never cached anyway.
+      // unstyled. The __swfill query defeats the conditionals AND is
+      // unique per attempt (Date.now): the bust URL itself would other-
+      // wise get HTTP-cached and revalidated to a 304 on the next miss.
+      // Range requests (media players) keep their own URL: a 200 full
+      // body would break seeking, and 206s are never cached anyway.
       var fill = req.headers.has("range")
         ? req
         : new Request(
-            req.url + (req.url.includes("?") ? "&" : "?") + "__swfill=1"
+            req.url +
+              (req.url.includes("?") ? "&" : "?") +
+              "__swfill=" +
+              Date.now()
           );
       return fetch(fill).then((res) => {
         // 200 only: never cache 206 partials (range requests from the

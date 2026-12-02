@@ -375,16 +375,16 @@ a { color: var(--green); }
    sticky pin alive, on phones and desktop alike. */
 .missions { overflow: clip; }
 @media (max-width: 760px) {
-  /* On phones the missions deck is a full-screen player on flat
-     cream — the trail-side print (leaf sprigs, pebbles, one gold
-     star) gives it a seamless floor. Desktop keeps its own
-     playground scene (see the min-width: 761px block below). */
+  /* On phones the missions deck is a full-screen player — the
+     five-day trail itself (dashed path, milestone flags and the
+     collectibles) runs along the bottom behind it. Desktop keeps
+     its own playground scene (min-width: 761px block below). */
   .missions {
-    /* seamless trail-side print: leaf sprigs, pebbles and one gold
-     star, scattered so the 150px repeat never reads as a grid */
-  background-color: var(--cream);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg stroke='%234c9a55' fill='none' stroke-width='2.2' stroke-linecap='round' opacity='0.30'%3E%3Cg transform='translate(14 18) rotate(-15)'%3E%3Cpath d='M0 20C4 14 9 10 16 3'/%3E%3Cpath d='M14 4c-4.5-.6-7 2-6 5 3.5 1 6-1.6 6-5z' fill='%236fbf73' stroke='none'/%3E%3Cpath d='M8 10c-4.5.3-6 3.2-4.7 6 3.5.6 5.7-2 4.7-6z' fill='%236fbf73' stroke='none'/%3E%3C/g%3E%3Cg transform='translate(86 74) rotate(40)'%3E%3Cpath d='M0 20C4 14 9 10 16 3'/%3E%3Cpath d='M14 4c-4.5-.6-7 2-6 5 3.5 1 6-1.6 6-5z' fill='%236fbf73' stroke='none'/%3E%3Cpath d='M8 10c-4.5.3-6 3.2-4.7 6 3.5.6 5.7-2 4.7-6z' fill='%236fbf73' stroke='none'/%3E%3C/g%3E%3Cg transform='translate(40 104) rotate(190)'%3E%3Cpath d='M0 20C4 14 9 10 16 3'/%3E%3Cpath d='M14 4c-4.5-.6-7 2-6 5 3.5 1 6-1.6 6-5z' fill='%236fbf73' stroke='none'/%3E%3Cpath d='M8 10c-4.5.3-6 3.2-4.7 6 3.5.6 5.7-2 4.7-6z' fill='%236fbf73' stroke='none'/%3E%3C/g%3E%3C/g%3E%3Cg fill='%231b5e20' opacity='0.14'%3E%3Ccircle cx='112' cy='26' r='3.4'/%3E%3Ccircle cx='28' cy='90' r='2.8'/%3E%3Ccircle cx='126' cy='116' r='2.4'/%3E%3C/g%3E%3Cpath d='M64 46c.5 2.8 1.7 4 4.5 4.5-2.8.5-4 1.7-4.5 4.5-.5-2.8-1.7-4-4.5-4.5 2.8-.5 4-1.7 4.5-4.5z' fill='%23e3a008' opacity='0.45'/%3E%3C/svg%3E");
-  background-size: 150px 150px;
+    background-color: var(--cream);
+    background-image: url("/img/trail-scene.webp");
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: 100% auto;
   }
 }
 /* the board-game field gets a play-print: pips, crosses, rings and
@@ -392,15 +392,23 @@ a { color: var(--green); }
    share .game-section but each keeps its own print. */
 #game {
   background-color: var(--cream);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='%231b5e20' opacity='0.16'%3E%3Ccircle cx='24' cy='30' r='4'/%3E%3Ccircle cx='38' cy='30' r='4'/%3E%3Ccircle cx='31' cy='42' r='4'/%3E%3Ccircle cx='118' cy='108' r='4'/%3E%3Ccircle cx='132' cy='108' r='4'/%3E%3Ccircle cx='125' cy='120' r='4'/%3E%3C/g%3E%3Cg stroke='%23f0a500' stroke-width='3' stroke-linecap='round' fill='none' opacity='0.35'%3E%3Cpath d='M96 20l8 8m0-8l-8 8'/%3E%3Cpath d='M52 132l8 8m0-8l-8 8'/%3E%3C/g%3E%3Cg stroke='%234c9a55' stroke-width='2.6' fill='none' opacity='0.35'%3E%3Ccircle cx='66' cy='58' r='10'/%3E%3Ccircle cx='132' cy='66' r='7'/%3E%3C/g%3E%3Cg transform='translate(84 84) scale(.9)' stroke='%23f0a500' stroke-width='3' stroke-linecap='round' fill='none' opacity='0.4'%3E%3Cpath d='M0 -16v8M0 8v8M-16 0h8M8 0h8M-11.3 -11.3l5.7 5.7M5.6 5.6l5.7 5.7 M11.3 -11.3l-5.7 5.7M-5.6 5.6l-5.7 5.7'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 160px 160px;
+  /* the giant floor game itself: winding tiles, dice and bins as a
+     LOW STRIP in a reserved stage band — the rules column above it
+     ends clear of the art, so every line stays on pale cream */
+  background-image: url("/img/game-scene.webp");
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: 100% auto;
+  padding-bottom: clamp(140px, 24vw, 340px);
 }
-/* the comic section wears the print language of comics: a tiny,
-   quiet offset-dot halftone */
+/* the comic world: empty speech bubbles, star bursts and blank
+   panels drifting along the bottom of the section */
 #comic {
   background-color: var(--cream);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='%2326391f' opacity='0.12'%3E%3Ccircle cx='9' cy='9' r='3.1'/%3E%3Ccircle cx='27' cy='9' r='3.1'/%3E%3Ccircle cx='45' cy='9' r='3.1'/%3E%3Ccircle cx='63' cy='9' r='3.1'/%3E%3Ccircle cx='9' cy='45' r='3.1'/%3E%3Ccircle cx='27' cy='45' r='3.1'/%3E%3Ccircle cx='45' cy='45' r='3.1'/%3E%3Ccircle cx='63' cy='45' r='3.1'/%3E%3Ccircle cx='18' cy='27' r='3.1'/%3E%3Ccircle cx='36' cy='27' r='3.1'/%3E%3Ccircle cx='54' cy='27' r='3.1'/%3E%3Ccircle cx='18' cy='63' r='3.1'/%3E%3Ccircle cx='36' cy='63' r='3.1'/%3E%3Ccircle cx='54' cy='63' r='3.1'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 72px 72px;
+  background-image: url("/img/comic-scene.webp");
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: 100% auto;
 }
 
 .eyebrow {
@@ -1337,10 +1345,12 @@ input::placeholder { color: #a9b598; }
 /* ------------------------------------------------------------- friends */
 
 .friends-section {
-  /* the friendship print: gold hearts, green stars and a ring,
-     scattered over the same soft cream-to-green wash */
+  /* the rangers parade: the whole gang crossing pastel hills behind
+     the cards — art baked toward the page cream and the sky kept
+     plain so the cards stay readable; the top of the art fades into
+     the wash above, no seam between sections */
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Cg fill='%23f0a500' opacity='0.20'%3E%3Cpath transform='translate(20 22) rotate(-12)' d='M12 21c-5-4.2-9-7-9-11a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 4-4 6.8-9 11z'/%3E%3Cpath transform='translate(104 96) rotate(10)' d='M12 21c-5-4.2-9-7-9-11a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 4-4 6.8-9 11z'/%3E%3Cpath transform='translate(58 118) rotate(-6) scale(.8)' d='M12 21c-5-4.2-9-7-9-11a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 4-4 6.8-9 11z'/%3E%3C/g%3E%3Cg fill='%2366bb6a' opacity='0.30'%3E%3Cpath transform='translate(112 34)' d='M0 0c.5 2.8 1.7 4 4.5 4.5-2.8.5-4 1.7-4.5 4.5-.5-2.8-1.7-4-4.5-4.5 2.8-.5 4-1.7 4.5-4.5z'/%3E%3Cpath transform='translate(36 78) scale(.8)' d='M0 0c.5 2.8 1.7 4 4.5 4.5-2.8.5-4 1.7-4.5 4.5-.5-2.8-1.7-4-4.5-4.5 2.8-.5 4-1.7 4.5-4.5z'/%3E%3C/g%3E%3Ccircle cx='132' cy='64' r='7' fill='none' stroke='%234c9a55' stroke-width='2.2' opacity='0.30'/%3E%3Ccircle cx='72' cy='10' r='2.6' fill='%234c9a55' opacity='0.22'/%3E%3C/svg%3E") 0 0 / 170px 170px repeat,
+    url("/img/friends-scene.webp") center bottom / 100% auto no-repeat,
     linear-gradient(180deg, var(--cream), #eef6e4 18%, #eef6e4 82%, var(--cream));
 }
 .friend-grid {
