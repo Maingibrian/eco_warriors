@@ -6,8 +6,10 @@
  *   install   pre-caches the entire site (~4 MB, PDFs excluded) so the
  *             app works offline end-to-end after the first visit
  *   activate  deletes caches from older versions and takes over at once
- *   fetch     navigations  -> network first (fresh pages), cache fill,
- *                             offline.html as the last resort
+ *   fetch     navigations  -> network first (fresh pages; navigation
+ *                             preload lets the request leave while the
+ *                             worker boots), cache fill, offline.html
+ *                             as the last resort
  *             same-origin  -> cache first, then network with a runtime
  *                             cache fill (the 6.8 MB PDFs land here: a
  *                             downloaded comic PDF re-opens offline)
@@ -28,7 +30,7 @@
  */
 "use strict";
 
-var VERSION = "eco-rangers-v12";
+var VERSION = "eco-rangers-v13";
 
 const PRECACHE = [
     "/",
@@ -103,12 +105,13 @@ const PRECACHE = [
     "/img/panels/panel-12.webp",
     "/img/pastel-band-bg.webp",
     "/img/screenshots/shot-deck.png",
+    "/img/screenshots/shot-game-wide.png",
     "/img/screenshots/shot-home.png",
     "/img/win-peek-boy.webp",
     "/img/win-peek-girl.webp",
     "/index.html",
     "/js/app.js?v=2",
-    "/js/pwa.js?v=2",
+    "/js/pwa.js?v=3",
     "/js/tune.js",
     "/login.html",
     "/manifest.webmanifest",
@@ -168,6 +171,15 @@ self.addEventListener("activate", (event) => {
       return Promise.all(
         keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))
       )
+        .then(() =>
+          // navigation preload: let the page's network request leave
+          // while this worker is still booting, so a cold worker never
+          // adds its own round-trip to a navigation. Old browsers (or
+          // a failed enable) are skipped silently.
+          self.registration.navigationPreload
+            ? self.registration.navigationPreload.enable()
+            : Promise.resolve()
+        )
         .then(() => self.clients.claim())
         .then(() => {
           if (!flipped) return;
@@ -196,7 +208,12 @@ self.addEventListener("fetch", (event) => {
   // page navigations: fresh when online, cached when not, offline page last
   if (req.mode === "navigate") {
     event.respondWith(
-      fetch(req)
+      // navigation preload already has the page on the wire if the
+      // worker started mid-flight; otherwise (or when the preload
+      // failed) this falls through to the plain fetch
+      Promise.resolve(event.preloadResponse)
+        .catch(() => null)
+        .then((pre) => pre || fetch(req))
         .then((res) => {
           if (res.ok) {
             caches

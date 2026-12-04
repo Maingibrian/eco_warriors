@@ -14,6 +14,7 @@
   "theme_color": "#2BB8F0",
   "categories": ["education", "games", "kids"],
   "prefer_related_applications": false,
+  "launch_handler": { "client_mode": "navigate-existing" },
   "icons": [
     { "src": "/img/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/img/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
@@ -49,7 +50,7 @@
       "sizes": "320x568",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "The Eco Rangers park and the 5-day challenge"
+      "label": "The Eco Rangers hero — the 5-day challenge begins"
     },
     {
       "src": "/img/screenshots/shot-deck.png",
@@ -57,6 +58,13 @@
       "type": "image/png",
       "form_factor": "narrow",
       "label": "The mission deck — swipe through the five missions"
+    },
+    {
+      "src": "/img/screenshots/shot-game-wide.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "The 5-day challenge board game"
     }
   ]
 }

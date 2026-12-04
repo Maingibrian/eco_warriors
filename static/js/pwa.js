@@ -10,7 +10,10 @@
   // ---- service worker -------------------------------------------------
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("/sw.js").catch(function (err) {
+      // updateViaCache "none": the worker script itself must always be
+      // revalidated against the network — a stale sw.js is exactly how
+      // "I deployed but nothing changed" happens.
+      navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(function (err) {
         console.warn("Eco Rangers: service worker did not register:", err);
       });
     });
