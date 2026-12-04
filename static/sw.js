@@ -156,12 +156,23 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)))
+    caches.keys().then((keys) => {
+      // A browser that still holds the reverted reskin's cache
+      // ("eco-rangers-v8") keeps showing that design offline-first.
+      // After purging it, reload the open pages so the restored site
+      // appears now, not only on the next manual reload.
+      const flipped = keys.includes("eco-rangers-v8");
+      return Promise.all(
+        keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))
       )
-      .then(() => self.clients.claim())
+        .then(() => self.clients.claim())
+        .then(() => {
+          if (!flipped) return;
+          return self.clients
+            .matchAll({ type: "window" })
+            .then((wins) => Promise.all(wins.map((w) => w.navigate(w.url))));
+        });
+    })
   );
 });
 
