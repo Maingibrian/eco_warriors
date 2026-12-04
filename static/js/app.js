@@ -115,7 +115,7 @@
 
   function confetti() {
     if (reduceMotion) return;
-    var colors = ["#66bb6a", "#ffc107", "#29b6f6", "#f06292", "#9ccc65"];
+    var colors = ["#A9F000", "#FFF22E", "#20F0DC", "#F6B93B", "#2BB8F0"];
     var frag = document.createDocumentFragment();
     for (var i = 0; i < 46; i++) {
       var piece = document.createElement("i");
@@ -639,7 +639,7 @@
       function personalizeBadge(svg) {
         return svg.
           replace("Your Name", xmlEscape(truncateChars(name, 15))).
-          replace('fill="#FFF8E1">25</text>', 'fill="#FFF8E1">' + plastics + "</text>").
+          replace('fill="#FFF22E">25</text>', 'fill="#FFF22E">' + plastics + "</text>").
           replace("13 Nov 2026", utcToday()).
           replace("ER-2026-0001", code);
       }
@@ -923,11 +923,11 @@
       if (!cutEls.length) {
         for (var k = 0; k < 5; k++) {
           var circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-          circle.setAttribute("fill", "#000");
+          circle.setAttribute("fill", "#0B2E1A");
           maskEl.appendChild(circle);
           cutEls.push(circle);
           var tape = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-          tape.setAttribute("fill", "#000");
+          tape.setAttribute("fill", "#0B2E1A");
           tape.setAttribute("width", "124");
           tape.setAttribute("height", "34");
           maskEl.appendChild(tape);

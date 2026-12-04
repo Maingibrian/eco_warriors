@@ -11,13 +11,13 @@
   <link rel="icon" type="image/png" href="/img/favicon.png"/>
   <link rel="icon" type="image/png" sizes="192x192" href="/img/icons/icon-192.png"/>
   <link rel="manifest" href="/manifest.webmanifest"/>
-  <meta name="theme-color" content="#1b5e20"/>
+  <meta name="theme-color" content="#2BB8F0"/>
   <link rel="apple-touch-icon" sizes="180x180" href="/img/icons/apple-touch-icon.png"/>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
   <meta name="mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-title" content="Eco Rangers"/>
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
-  <link rel="stylesheet" href="/css/styles.css?v=8"/>
+  <link rel="stylesheet" href="/css/styles.css?v=9"/>
   <!-- the tagline face: preloaded so the words start rising the moment it lands -->
   <link rel="preload" as="font" type="font/woff2" href="/fonts/lilitaone-latin.woff2" crossorigin/>
   <!-- hero art starts loading immediately: the CSS background is discovered
@@ -33,8 +33,31 @@
 
     <!-- ================= FULL-SCREEN HERO ================= -->
     <section class="hero" aria-label="Eco Rangers, the five-day recycling challenge">
-      <h1 class="sr-only">Eco Rangers — the 5-Day Recycling Challenge</h1>
+      <!-- The wordmark, typeset in the board-game bubble lettering: lime,
+           sun and aqua letters with a fat forest outline and a heavy black
+           drop — the only place on the site with the logo treatment. -->
+      <!-- TODO: hero mascot pending client decision -->
+      <h1 class="wordmark">
+        <span class="sr-only">Eco Rangers — the 5-Day Recycling Challenge</span>
+        <span class="wm-eco" aria-hidden="true"><span class="l c-lime">E</span><span class="l c-lime">c</span><span class="l c-aqua">o</span></span>
+        <span class="wm-rangers" aria-hidden="true"><span class="l c-sun">R</span><span class="l c-aqua">a</span><span class="l c-lime">n</span><span class="l c-sun">g</span><span class="l c-aqua">e</span><span class="l c-lime">r</span><span class="l c-sun">s</span></span>
+      </h1>
       <div class="hero-bg" aria-hidden="true"></div>
+      <!-- cloud swirls over the sky, from the brand guide -->
+      <svg class="hero-swirls" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <g fill="none" stroke="var(--swirl)" stroke-width="16" stroke-linecap="round" opacity="0.7">
+          <path d="M90 70c40-50 120-40 130 20s-60 90-110 60-20-90 30-80"/>
+          <path d="M980 40c50-40 140-20 150 50s-70 100-120 60-10-100 40-90"/>
+          <path d="M560 22c60 20 150 10 190-8"/>
+        </g>
+      </svg>
+      <!-- the rolling hills that seat the call to action, layered exactly
+           like the brand guide's divider (hill, ranger, sky-pale) -->
+      <svg class="hero-hills" viewBox="0 0 1200 180" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 90C150 20 300 20 460 80s330 70 480 10 190-30 260-10v110H0z" fill="var(--hill)"/>
+        <path d="M0 130c180-60 330-40 520 10s460 30 680-40v80H0z" fill="var(--ranger)"/>
+        <path d="M0 168c200-30 380-20 600 0s420 10 600-20v32H0z" fill="var(--sky-pale)"/>
+      </svg>
       <!-- The logo and tagline float ABOVE the artwork as HTML layers:
            depth and motion that a flat poster can never give. -->
       <div class="hero-stage">
@@ -700,6 +723,34 @@
   </main>
 
   <footer class="site-footer">
+    <!-- the footer is a landscape, not a flat block: rolling hills with
+         trees on them rise over the sky, exactly like the game cover -->
+    <svg class="footer-hills" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true">
+      <!-- back hill -->
+      <path d="M0 70C150 10 300 10 460 60s330 60 480 10 190-30 260-10v100H0z" fill="var(--hill)"/>
+      <!-- trees standing on the back hill: trunk browns, ranger/lime canopies -->
+      <g stroke="var(--ink)" stroke-width="5">
+        <rect x="118" y="72" width="14" height="34" fill="var(--trunk)"/>
+        <circle cx="125" cy="52" r="30" fill="var(--ranger)"/>
+        <rect x="238" y="80" width="11" height="26" fill="var(--trunk)"/>
+        <circle cx="243" cy="64" r="22" fill="var(--lime)"/>
+        <rect x="330" y="74" width="12" height="30" fill="var(--trunk)"/>
+        <circle cx="336" cy="56" r="25" fill="var(--ranger)"/>
+        <rect x="830" y="82" width="11" height="26" fill="var(--trunk)"/>
+        <circle cx="835" cy="66" r="22" fill="var(--ranger)"/>
+        <rect x="925" y="72" width="13" height="32" fill="var(--trunk)"/>
+        <circle cx="931" cy="50" r="27" fill="var(--lime)"/>
+        <rect x="1042" y="78" width="12" height="28" fill="var(--trunk)"/>
+        <circle cx="1048" cy="60" r="24" fill="var(--ranger)"/>
+        <rect x="560" y="78" width="12" height="28" fill="var(--trunk)"/>
+        <circle cx="566" cy="62" r="23" fill="var(--ranger)"/>
+        <rect x="680" y="74" width="12" height="30" fill="var(--trunk)"/>
+        <circle cx="686" cy="54" r="25" fill="var(--lime)"/>
+      </g>
+      <!-- front hill, darker, closes the ground -->
+      <path d="M0 112c180-50 330-36 520 8s460 26 680-34v74H0z" fill="var(--ranger)"/>
+      <path d="M0 148c200-24 380-16 600 0s420 8 600-16v28H0z" fill="var(--forest)"/>
+    </svg>
     <!-- the recycling river: a brighter wave rolls behind the dark one,
          while ONE looping video of the ranger kids stands on the crest,
          marching in place, forever. A 0.58s crossfade is baked into the
@@ -752,7 +803,7 @@
   </button>
 
   <script src="/js/tune.js"></script>
-  <script src="/js/app.js?v=2"></script>
+  <script src="/js/app.js?v=3"></script>
   <script src="/js/pwa.js?v=2"></script>
 </body>
 </html>
