@@ -60,19 +60,6 @@
 
 html { scroll-behavior: smooth; overflow-x: clip; }
 
-/* --- Android / touch polish ---------------------------------------- */
-/* no grey flash on taps (the site draws its own hover/active states) */
-html { -webkit-tap-highlight-color: transparent; }
-/* taps act instantly: no double-tap-zoom delay on the deck and buttons */
-a, button, label, input, select, textarea, summary, [role="button"] {
-  touch-action: manipulation;
-}
-/* running as an installed app: no pull-to-refresh fighting the deck's
-   vertical swipes — in a browser tab the normal page behavior stays */
-@media all and (display-mode: standalone) {
-  html { overscroll-behavior-y: none; }
-}
-
 body {
   margin: 0;
   font-family: var(--font-head);
@@ -388,35 +375,32 @@ a { color: var(--green); }
    sticky pin alive, on phones and desktop alike. */
 .missions { overflow: clip; }
 @media (max-width: 760px) {
-  /* On phones the missions deck is a full-screen player — the
-     scoreboard's paper-dot grain gives it a seamless floor, a step
-     cozier than flat cream. Desktop keeps its own playground scene
-     (min-width: 761px block below). */
+  /* On phones the missions deck is a full-screen player on flat
+     cream — the trail-side print (leaf sprigs, pebbles, one gold
+     star) gives it a seamless floor. Desktop keeps its own
+     playground scene (see the min-width: 761px block below). */
   .missions {
-    background-color: var(--cream);
-    background-image: radial-gradient(#e8e1cf 1.4px, transparent 1.4px);
-    background-size: 24px 24px;
+    /* seamless trail-side print: leaf sprigs, pebbles and one gold
+     star, scattered so the 150px repeat never reads as a grid */
+  background-color: var(--cream);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg stroke='%234c9a55' fill='none' stroke-width='2.2' stroke-linecap='round' opacity='0.30'%3E%3Cg transform='translate(14 18) rotate(-15)'%3E%3Cpath d='M0 20C4 14 9 10 16 3'/%3E%3Cpath d='M14 4c-4.5-.6-7 2-6 5 3.5 1 6-1.6 6-5z' fill='%236fbf73' stroke='none'/%3E%3Cpath d='M8 10c-4.5.3-6 3.2-4.7 6 3.5.6 5.7-2 4.7-6z' fill='%236fbf73' stroke='none'/%3E%3C/g%3E%3Cg transform='translate(86 74) rotate(40)'%3E%3Cpath d='M0 20C4 14 9 10 16 3'/%3E%3Cpath d='M14 4c-4.5-.6-7 2-6 5 3.5 1 6-1.6 6-5z' fill='%236fbf73' stroke='none'/%3E%3Cpath d='M8 10c-4.5.3-6 3.2-4.7 6 3.5.6 5.7-2 4.7-6z' fill='%236fbf73' stroke='none'/%3E%3C/g%3E%3Cg transform='translate(40 104) rotate(190)'%3E%3Cpath d='M0 20C4 14 9 10 16 3'/%3E%3Cpath d='M14 4c-4.5-.6-7 2-6 5 3.5 1 6-1.6 6-5z' fill='%236fbf73' stroke='none'/%3E%3Cpath d='M8 10c-4.5.3-6 3.2-4.7 6 3.5.6 5.7-2 4.7-6z' fill='%236fbf73' stroke='none'/%3E%3C/g%3E%3C/g%3E%3Cg fill='%231b5e20' opacity='0.14'%3E%3Ccircle cx='112' cy='26' r='3.4'/%3E%3Ccircle cx='28' cy='90' r='2.8'/%3E%3Ccircle cx='126' cy='116' r='2.4'/%3E%3C/g%3E%3Cpath d='M64 46c.5 2.8 1.7 4 4.5 4.5-2.8.5-4 1.7-4.5 4.5-.5-2.8-1.7-4-4.5-4.5 2.8-.5 4-1.7 4.5-4.5z' fill='%23e3a008' opacity='0.45'/%3E%3C/svg%3E");
+  background-size: 150px 150px;
   }
 }
-/* the board-game field in the scoreboard's paper language, squared up
-   for the game: a faint green playing-grid, like the mat the tile
-   path is painted on. #game and #comic share .game-section but each
-   keeps its own grain. */
+/* the board-game field gets a play-print: pips, crosses, rings and
+   a gold burst — a playmat patterned all over. #game and #comic
+   share .game-section but each keeps its own print. */
 #game {
   background-color: var(--cream);
-  background-image:
-    linear-gradient(rgba(27, 94, 32, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(27, 94, 32, 0.06) 1px, transparent 1px);
-  background-size: 44px 44px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='%231b5e20' opacity='0.16'%3E%3Ccircle cx='24' cy='30' r='4'/%3E%3Ccircle cx='38' cy='30' r='4'/%3E%3Ccircle cx='31' cy='42' r='4'/%3E%3Ccircle cx='118' cy='108' r='4'/%3E%3Ccircle cx='132' cy='108' r='4'/%3E%3Ccircle cx='125' cy='120' r='4'/%3E%3C/g%3E%3Cg stroke='%23f0a500' stroke-width='3' stroke-linecap='round' fill='none' opacity='0.35'%3E%3Cpath d='M96 20l8 8m0-8l-8 8'/%3E%3Cpath d='M52 132l8 8m0-8l-8 8'/%3E%3C/g%3E%3Cg stroke='%234c9a55' stroke-width='2.6' fill='none' opacity='0.35'%3E%3Ccircle cx='66' cy='58' r='10'/%3E%3Ccircle cx='132' cy='66' r='7'/%3E%3C/g%3E%3Cg transform='translate(84 84) scale(.9)' stroke='%23f0a500' stroke-width='3' stroke-linecap='round' fill='none' opacity='0.4'%3E%3Cpath d='M0 -16v8M0 8v8M-16 0h8M8 0h8M-11.3 -11.3l5.7 5.7M5.6 5.6l5.7 5.7 M11.3 -11.3l-5.7 5.7M-5.6 5.6l-5.7 5.7'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 160px 160px;
 }
-/* the comic section in the scoreboard's plain paper grain, one shade
-   lighter and a touch sparser than the hall of fame — enough to feel
-   like Sunday-paper, quiet enough that the small gray story copy
-   stays crisp over it */
+/* the comic section wears the print language of comics: a tiny,
+   quiet offset-dot halftone */
 #comic {
   background-color: var(--cream);
-  background-image: radial-gradient(#ece5d4 1.2px, transparent 1.2px);
-  background-size: 22px 22px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='%2326391f' opacity='0.12'%3E%3Ccircle cx='9' cy='9' r='3.1'/%3E%3Ccircle cx='27' cy='9' r='3.1'/%3E%3Ccircle cx='45' cy='9' r='3.1'/%3E%3Ccircle cx='63' cy='9' r='3.1'/%3E%3Ccircle cx='9' cy='45' r='3.1'/%3E%3Ccircle cx='27' cy='45' r='3.1'/%3E%3Ccircle cx='45' cy='45' r='3.1'/%3E%3Ccircle cx='63' cy='45' r='3.1'/%3E%3Ccircle cx='18' cy='27' r='3.1'/%3E%3Ccircle cx='36' cy='27' r='3.1'/%3E%3Ccircle cx='54' cy='27' r='3.1'/%3E%3Ccircle cx='18' cy='63' r='3.1'/%3E%3Ccircle cx='36' cy='63' r='3.1'/%3E%3Ccircle cx='54' cy='63' r='3.1'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 72px 72px;
 }
 
 .eyebrow {
@@ -1353,12 +1337,10 @@ input::placeholder { color: #a9b598; }
 /* ------------------------------------------------------------- friends */
 
 .friends-section {
-  /* the scoreboard's certificate grain, minted: the same paper-dot
-     grid the hall of fame wears, tuned a step greener over the soft
-     cream-to-mint wash — quiet enough that the character cards own
-     the stage */
+  /* the friendship print: gold hearts, green stars and a ring,
+     scattered over the same soft cream-to-green wash */
   background:
-    radial-gradient(#dbe7d2 1.4px, transparent 1.4px) 0 0 / 26px 26px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Cg fill='%23f0a500' opacity='0.20'%3E%3Cpath transform='translate(20 22) rotate(-12)' d='M12 21c-5-4.2-9-7-9-11a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 4-4 6.8-9 11z'/%3E%3Cpath transform='translate(104 96) rotate(10)' d='M12 21c-5-4.2-9-7-9-11a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 4-4 6.8-9 11z'/%3E%3Cpath transform='translate(58 118) rotate(-6) scale(.8)' d='M12 21c-5-4.2-9-7-9-11a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 4-4 6.8-9 11z'/%3E%3C/g%3E%3Cg fill='%2366bb6a' opacity='0.30'%3E%3Cpath transform='translate(112 34)' d='M0 0c.5 2.8 1.7 4 4.5 4.5-2.8.5-4 1.7-4.5 4.5-.5-2.8-1.7-4-4.5-4.5 2.8-.5 4-1.7 4.5-4.5z'/%3E%3Cpath transform='translate(36 78) scale(.8)' d='M0 0c.5 2.8 1.7 4 4.5 4.5-2.8.5-4 1.7-4.5 4.5-.5-2.8-1.7-4-4.5-4.5 2.8-.5 4-1.7 4.5-4.5z'/%3E%3C/g%3E%3Ccircle cx='132' cy='64' r='7' fill='none' stroke='%234c9a55' stroke-width='2.2' opacity='0.30'/%3E%3Ccircle cx='72' cy='10' r='2.6' fill='%234c9a55' opacity='0.22'/%3E%3C/svg%3E") 0 0 / 170px 170px repeat,
     linear-gradient(180deg, var(--cream), #eef6e4 18%, #eef6e4 82%, var(--cream));
 }
 .friend-grid {
@@ -2977,230 +2959,3 @@ button.hero-alt {
 .pwa-help-steps dt { font-weight: 800; color: var(--forest-deep); font-size: 1.02rem; }
 .pwa-help-steps dd { margin: 2px 0 0 0; line-height: 1.5; color: var(--ink); }
 .pwa-help-ok { display: inline-block; }
-
-/* ============================================================================
-   THE MORNING HERO AND FOOTER — restored 4 Dec 2026 per the client's
-   request, on top of the reverted paper site. The board-game hero (sky,
-   wordmark, cloud swirls, hills, framed art) and the hills skyline
-   footer come from the reskin commit (6514a65) verbatim; the palette
-   below shadows the site's custom properties ONLY inside .hero and the
-   homepage footer, so every other section keeps the reverted cream
-   look. The footer rules are scoped to the page that actually has the
-   .footer-hills markup, so the comic and 404 footers stay as they are.
-   ========================================================================== */
-
-.hero,
-.site-footer:has(.footer-hills) {
-  --sky: #2BB8F0;  --sky-pale: #E6F7FD;  --swirl: #6FDDFB;
-  --ranger: #3A9140;  --hill: #8DC63F;  --forest: #0E6B35;
-  --lime: #A9F000;  --sun: #FFF22E;  --aqua: #20F0DC;
-  --trunk: #5E4030;  --ink: #0B2E1A;  --card: #FFFFFF;
-  --cape: #C8090A;  --card-radius: 28px;
-  --font-head: "Lilita One", Fredoka, "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
-}
-
-/* ---- hero --------------------------------------------------------------- */
-
-.hero {
-  /* the sky world: bright sky up top, paling toward the horizon */
-  background: linear-gradient(180deg,
-    var(--sky) 0, var(--sky) 380px,
-    var(--sky-pale) 1100px, var(--sky-pale) 100%);
-  /* the CTA stack seats on the layered hills pinned to the bottom edge */
-  padding-bottom: clamp(88px, 14vh, 148px);
-}
-.hero::after { content: none; }   /* no dark scrim: the cape button carries its own ink border */
-.hero-swirls {
-  position: absolute; inset: 0; z-index: 0;
-  width: 100%; height: 100%;
-  pointer-events: none;
-}
-.hero-hills {
-  position: absolute; left: 0; bottom: -1px; z-index: 1;
-  width: 100%; height: clamp(120px, 18vh, 180px);
-  display: block;
-  pointer-events: none;
-}
-.hero-bg {
-  /* the artwork framed like a guide-book page held up against the sky */
-  position: relative; z-index: 2; order: 2;
-  width: min(92vw, 880px);
-  aspect-ratio: 16 / 9;
-  max-height: 42vh;
-  margin: 18px auto 24px;
-  border-radius: var(--card-radius);
-  border: 3px solid var(--ink);
-  box-shadow: 0 6px 0 var(--ink);
-  background: url("/img/hero-landscape.webp") center / cover no-repeat;
-}
-.hero-stage {
-  order: 1;
-}
-.wordmark {
-  margin: 0;
-  font-family: var(--font-head); font-weight: 400;
-  line-height: 0.95; letter-spacing: 0.01em;
-}
-.wordmark .wm-eco,
-.wordmark .wm-rangers { display: block; }
-.wordmark .wm-eco { font-size: clamp(4.4rem, 16vw, 9rem); }
-.wordmark .wm-rangers { font-size: clamp(2.75rem, 10.5vw, 5.9rem); margin-top: -0.08em; }
-.wordmark .l {
-  display: inline-block;
-  -webkit-text-stroke: 0.14em var(--forest);
-  paint-order: stroke fill;
-  text-shadow: 0.06em 0.08em 0 #000;
-}
-.wordmark .c-lime { color: var(--lime); }
-.wordmark .c-sun  { color: var(--sun); }
-.wordmark .c-aqua { color: var(--aqua); }
-.hero-logo {
-  /* the supplied logo framed as a character sticker on the sky */
-  width: clamp(190px, 26vh, 300px); height: auto;
-  margin: 14px auto 0;
-  filter: none;
-  border-radius: 26px;
-  border: 3px solid var(--ink);
-  box-shadow: 0 6px 0 var(--ink);
-  background: var(--card);
-}
-.hero-tagline {
-  margin: clamp(8px, 1.2vh, 16px) 0 0;
-  font-family: var(--font-head);
-  color: var(--ink);            /* plain ink on sky: the outline treatment stays
-                                   exclusive to the wordmark above */
-  -webkit-text-stroke: 0;
-  paint-order: normal;
-  text-shadow: none;
-}
-.hero-bottom {
-  padding: 0 20px calc(46px + env(safe-area-inset-bottom, 0px));
-}
-/* the hero CTA wears the board-game button treatment */
-.hero .btn {
-  font-family: var(--font-head); font-weight: 400;
-  border: 3px solid var(--ink);
-  border-radius: 999px;
-  box-shadow: 0 5px 0 var(--ink);
-}
-.hero .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
-.hero .btn-play { background: var(--cape); color: #fff; }
-.hero .btn-play:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 7px 0 var(--ink); filter: brightness(1.07); }
-.hero .btn-play:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
-.hero-alt {
-  color: var(--ink); font-weight: 800;
-  text-shadow: none;
-}
-.hero-alt:hover { color: var(--forest); }
-.scroll-cue { color: var(--ink); }
-
-/* ---- footer (the homepage hills skyline) -------------------------------- */
-
-.site-footer:has(.footer-hills) {
-  position: relative;
-  background: var(--forest);
-  color: var(--sky-pale);
-  /* room for the hills-and-trees skyline that rises over the sky above */
-  margin-top: 170px;
-  padding: 64px 0 30px;
-}
-.site-footer:has(.footer-hills)::before {
-  /* the band of pale sky the skyline rises over — the morning page's
-     body gradient, confined here to the footer's own gap */
-  content: ""; position: absolute; left: 0; right: 0; bottom: 100%;
-  height: 170px;
-  background: var(--sky-pale);
-  z-index: 0;
-  animation: none;
-  pointer-events: none;
-}
-.site-footer:has(.footer-hills)::after { content: none; }  /* the river waves give way to the hills */
-.footer-hills {
-  position: absolute; left: 0; right: 0; bottom: 100%;
-  width: 100%; height: clamp(96px, 13vh, 160px);
-  display: block;
-  pointer-events: none;
-}
-.site-footer:has(.footer-hills) .footer-march-vid {
-  /* the clip ships graded cream, so it sits in a framed white card —
-     a field photo pinned to the forest floor */
-  position: relative; z-index: 4; display: block;
-  width: 190px; height: auto;
-  margin: 0 auto 26px;
-  left: auto; bottom: auto; translate: none;
-  clip-path: none;
-  -webkit-mask-image: none; mask-image: none;
-  border-radius: 22px;
-  border: 3px solid var(--ink);
-  box-shadow: 0 6px 0 var(--ink);
-  background: var(--card);
-}
-.site-footer:has(.footer-hills) h4 { color: var(--sun); margin: 6px 0 12px; }
-.site-footer:has(.footer-hills) .footer-links a:hover,
-.site-footer:has(.footer-hills) .footer-links a:focus-visible { color: var(--sun); }
-
-/* phones: the skyline rises over a narrower band of sky */
-@media (max-width: 760px) {
-  .site-footer:has(.footer-hills) { margin-top: 118px; }
-  .site-footer:has(.footer-hills)::before { height: 118px; }
-  .site-footer:has(.footer-hills) .footer-march-vid { width: 148px; margin-bottom: 20px; }
-  .footer-hills { height: clamp(84px, 11vh, 120px); }
-}
-
-/* --- the morning hero/footer, round 2: exact text faces ----------------- */
-
-/* Nunito: the morning page's body face. Here it serves only the hero
-   CTA link / scroll cue and the hills footer's running text (scoped
-   below); the rest of the site keeps Baloo 2. */
-@font-face {
-  font-family: "Nunito";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/nunito-400.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Nunito";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("/fonts/nunito-600.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Nunito";
-  font-style: normal;
-  font-weight: 800;
-  font-display: swap;
-  src: url("/fonts/nunito-800.woff2") format("woff2");
-}
-
-.hero,
-.site-footer:has(.footer-hills) {
-  --font-body: "Nunito", "Segoe UI", Verdana, system-ui, sans-serif;
-  font-weight: 400;   /* the morning body runs regular; bold only where set */
-}
-.site-footer:has(.footer-hills) h4 { font-weight: 400; }  /* Lilita has one weight */
-
-/* the board-game button metrics, inside the hero only */
-.hero .btn {
-  font-weight: 400;
-  font-size: 1.25rem;
-  padding: 12px 28px;
-}
-.hero .btn-lg { font-size: 1.35rem; padding: 16px 36px; border-radius: 999px; }
-
-/* --- the morning hero/footer, round 3: inherit the scoped face ---------
-   Custom properties resolve where they are USED, so descendants that
-   inherit font-family from the body (the alt link, the scroll cue, the
-   footer's running text) still resolved the page's Baloo above. Setting
-   the face ON the scoped containers makes the whole of the morning hero
-   and the hills footer run Nunito like the morning page did. */
-.hero {
-  font-family: var(--font-body);
-  color: var(--ink);
-}
-.site-footer:has(.footer-hills) {
-  font-family: var(--font-body);
-  /* the round-1 rule's color: var(--sky-pale) stands — the footer's
-     base text is pale sky on forest, not ink */
-}

@@ -30,7 +30,7 @@
  */
 "use strict";
 
-var VERSION = "eco-rangers-v13";
+var VERSION = "eco-rangers-v14";
 
 const PRECACHE = [
     "/",
@@ -47,12 +47,9 @@ const PRECACHE = [
     "/audio/voice-yes.mp3",
     "/challenge.html",
     "/comic.html",
-    "/css/styles.css?v=10",
+    "/css/styles.css?v=6",
     "/fonts/baloo2-var.woff2",
     "/fonts/lilitaone-latin.woff2",
-    "/fonts/nunito-400.woff2",
-    "/fonts/nunito-600.woff2",
-    "/fonts/nunito-800.woff2",
     "/img/badge-sample.svg",
     "/img/char-binny.webp",
     "/img/char-kito.webp",
