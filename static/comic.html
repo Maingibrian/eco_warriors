@@ -11,27 +11,27 @@
   <link rel="icon" type="image/png" href="/img/favicon.png"/>
   <link rel="icon" type="image/png" sizes="192x192" href="/img/icons/icon-192.png"/>
   <link rel="manifest" href="/manifest.webmanifest"/>
-  <meta name="theme-color" content="#2BB8F0"/>
+  <meta name="theme-color" content="#1b5e20"/>
   <link rel="apple-touch-icon" sizes="180x180" href="/img/icons/apple-touch-icon.png"/>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
   <meta name="mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-title" content="Eco Rangers"/>
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
-  <link rel="stylesheet" href="/css/styles.css?v=9"/>
+  <link rel="stylesheet" href="/css/styles.css?v=8"/>
   <style>
     /* ---- page header (this page has one; the one-pager does not) ---- */
     .site-header {
       position: sticky; top: 0; z-index: 50;
       display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
       padding: 10px 22px;
-      background: linear-gradient(120deg, var(--forest), var(--forest) 70%);
+      background: linear-gradient(120deg, var(--forest-deep), var(--forest) 70%);
       box-shadow: 0 4px 18px rgba(16, 64, 26, 0.3);
     }
     .site-header .brand {
       display: inline-flex; align-items: center; gap: 10px;
       text-decoration: none;
-      font-family: var(--font-head); font-weight: 400; font-size: 1.15rem;
-      color: var(--sky-pale); letter-spacing: 0.3px;
+      font-family: var(--font-head); font-weight: 800; font-size: 1.15rem;
+      color: var(--cream); letter-spacing: 0.3px;
     }
     .site-header .brand img { height: 40px; width: auto; display: block; }
     .site-nav {
@@ -39,13 +39,13 @@
       display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
     }
     .site-nav a {
-      color: var(--sky-pale); text-decoration: none; font-weight: 700; font-size: 0.92rem;
+      color: #dcedc8; text-decoration: none; font-weight: 700; font-size: 0.92rem;
       padding: 7px 12px; border-radius: 999px;
       transition: background 0.15s ease, color 0.15s ease;
     }
     .site-nav a:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
     .site-nav a[aria-current="page"] {
-      background: var(--sun); color: var(--forest);
+      background: var(--gold); color: var(--forest-deep);
     }
     .site-header .btn-nav { padding: 8px 16px; font-size: 0.92rem; }
 
@@ -60,7 +60,7 @@
     }
     .comic-frame {
       flex: 1 1 auto; min-width: 0; max-width: 660px;
-      background: var(--card);
+      background: var(--paper);
       border: 4px solid var(--forest);
       border-radius: 18px;
       box-shadow: 8px 8px 0 rgba(27, 94, 32, 0.16);
@@ -69,13 +69,13 @@
     }
     .comic-frame img {
       display: block; width: 100%; height: auto;
-      border-radius: 10px; background: var(--sky-pale);
+      border-radius: 10px; background: var(--cream);
     }
     .comic-nav {
       flex: 0 0 auto;
       width: 56px; height: 56px; border-radius: 50%;
       border: 3px solid var(--forest);
-      background: var(--sun);
+      background: var(--gold);
       color: var(--forest);
       font-family: var(--font-head); font-weight: 800; font-size: 1.5rem;
       line-height: 1; cursor: pointer;
@@ -96,9 +96,9 @@
     .comic-dot {
       width: 16px; height: 16px; border-radius: 50%;
       border: 2.5px solid var(--forest);
-      background: var(--card); padding: 0; cursor: pointer;
+      background: var(--paper); padding: 0; cursor: pointer;
     }
-    .comic-dot[aria-current="true"] { background: var(--sun); }
+    .comic-dot[aria-current="true"] { background: var(--gold); }
     .comic-count {
       font-family: var(--font-head); font-weight: 700;
       color: var(--forest); font-size: 1rem; min-width: 5ch; text-align: center;
@@ -143,14 +143,14 @@
       .phone-strip .panel img {
         display: block; width: 100%; height: auto;
         border: 3px solid var(--forest); border-radius: 12px;
-        background: var(--card);
+        background: var(--paper);
         box-shadow: 5px 6px 0 rgba(27, 94, 32, 0.14);
       }
       /* caption box overlaps the panel's bottom-left like the print cap */
       .phone-strip .cap {
         display: inline-block; position: relative; z-index: 1;
         margin: -10px 0 0 10px;
-        background: var(--forest); color: var(--sky-pale);
+        background: var(--forest); color: var(--cream);
         font-weight: 700; font-size: 0.88rem; line-height: 1.3;
         padding: 5px 11px; border-radius: 8px;
         box-shadow: 2px 3px 0 rgba(16, 64, 26, 0.2);
@@ -178,17 +178,17 @@
       }
       .phone-strip .endcap {
         text-align: center; margin: 4px 0 4px;
-        background: linear-gradient(165deg, var(--ranger), var(--forest) 52%, var(--forest));
-        border: 3px solid var(--sun); border-radius: 16px;
+        background: linear-gradient(165deg, #2e7d32, var(--forest) 52%, var(--forest-deep));
+        border: 3px solid var(--gold); border-radius: 16px;
         padding: 16px 14px 14px;
         box-shadow: 5px 6px 0 rgba(16, 64, 26, 0.16);
       }
       .phone-strip .endcap .big {
         margin: 0; font-family: var(--font-head); font-weight: 800;
-        font-size: 1.25rem; color: var(--sun); letter-spacing: 0.5px;
+        font-size: 1.25rem; color: var(--gold); letter-spacing: 0.5px;
       }
       .phone-strip .endcap .small {
-        margin: 7px 0 0; color: var(--sky-pale); font-size: 0.9rem; line-height: 1.4;
+        margin: 7px 0 0; color: var(--cream); font-size: 0.9rem; line-height: 1.4;
       }
       .comic-cta { margin-top: 18px; }
     }
@@ -208,13 +208,13 @@
     .comic-zoom-close {
       position: absolute; top: 12px; right: 12px;
       width: 42px; height: 42px; border-radius: 50%;
-      border: 3px solid var(--sky-pale); background: transparent;
-      color: var(--sky-pale); font-family: var(--font-head);
+      border: 3px solid var(--cream); background: transparent;
+      color: var(--cream); font-family: var(--font-head);
       font-size: 1.3rem; line-height: 1; cursor: pointer;
     }
     .comic-zoom-hint {
       position: absolute; bottom: 14px; left: 0; right: 0;
-      text-align: center; color: var(--sky-pale); font-size: 0.85rem; font-weight: 700;
+      text-align: center; color: #dcedc8; font-size: 0.85rem; font-weight: 700;
     }
   </style>
 </head>
