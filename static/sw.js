@@ -28,7 +28,7 @@
  */
 "use strict";
 
-var VERSION = "eco-rangers-v7";
+var VERSION = "eco-rangers-v12";
 
 const PRECACHE = [
     "/",
@@ -45,9 +45,12 @@ const PRECACHE = [
     "/audio/voice-yes.mp3",
     "/challenge.html",
     "/comic.html",
-    "/css/styles.css?v=8",
+    "/css/styles.css?v=10",
     "/fonts/baloo2-var.woff2",
     "/fonts/lilitaone-latin.woff2",
+    "/fonts/nunito-400.woff2",
+    "/fonts/nunito-600.woff2",
+    "/fonts/nunito-800.woff2",
     "/img/badge-sample.svg",
     "/img/char-binny.webp",
     "/img/char-kito.webp",
@@ -157,11 +160,11 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) => {
-      // A browser that still holds the reverted reskin's cache
-      // ("eco-rangers-v8") keeps showing that design offline-first.
-      // After purging it, reload the open pages so the restored site
+      // A browser holding any older cache (the reskin's v8, or the
+      // fully-reverted v7) is showing a superseded design offline-first.
+      // After purging it, reload the open pages so the current design
       // appears now, not only on the next manual reload.
-      const flipped = keys.includes("eco-rangers-v8");
+      const flipped = keys.some((k) => k !== VERSION);
       return Promise.all(
         keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))
       )
