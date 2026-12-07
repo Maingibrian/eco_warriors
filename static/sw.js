@@ -30,7 +30,7 @@
  */
 "use strict";
 
-var VERSION = "eco-rangers-v24";
+var VERSION = "eco-rangers-v25";
 
 const PRECACHE = [
     "/",
@@ -117,7 +117,7 @@ const PRECACHE = [
     "/img/win-peek-boy.webp",
     "/img/win-peek-girl.webp",
     "/index.html",
-    "/js/app.js?v=10",
+    "/js/app.js?v=12",
     "/js/pwa.js?v=3",
     "/js/tune.js",
     "/login.html",
@@ -279,6 +279,40 @@ self.addEventListener("fetch", (event) => {
 
   // anything else cross-origin: straight to the network
   if (url.origin !== self.location.origin) return;
+
+  // Read-aloud narration clips: cache-first, with a put that cannot
+  // lose the body. The generic fill below stores a clone of a live
+  // network stream, which can quietly fail to land; these clips are
+  // small, so materialising the bytes first makes the entry durable.
+  // Media playback arrives as Range requests — a cached full-body 200
+  // answers those fine — and preloading arrives as plain GETs, so both
+  // paths fill the same cache entry under the clean URL.
+  if (url.pathname.indexOf("/audio/narration/") === 0) {
+    event.respondWith(
+      caches.open(VERSION).then(function (cache) {
+        return cache.match(url.pathname).then(function (hit) {
+          if (hit) return hit;
+          return fetch(
+            new Request(url.pathname + "?__swfill=" + Date.now())
+          ).then(function (res) {
+            if (res.status !== 200) return Response.error();
+            return res.arrayBuffer().then(function (buf) {
+              var full = new Response(buf, {
+                status: 200,
+                headers: {
+                  "Content-Type": "audio/mpeg",
+                  "Content-Length": String(buf.length)
+                }
+              });
+              cache.put(url.pathname, full.clone()).catch(function () {});
+              return full;
+            });
+          });
+        });
+      })
+    );
+    return;
+  }
 
   // a cache-bypassing fetch (req.cache 'reload'/'no-store' — a future
   // version's install uses 'reload') must never be answered from this

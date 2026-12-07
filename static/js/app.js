@@ -1606,24 +1606,56 @@
 
 
 
-  // --- Read-aloud narration for early readers (Web Speech API) ---
-  // Speaks quiz questions, feedback and park-game prompts for kids who
-  // are not great at reading yet. Uses the browser's built-in voices
-  // (no assets, no network), politely ducks the background tune while
-  // speaking, and remembers the family's choice in localStorage.
+  // --- Read-aloud narration for early readers ---
+  // Every question, prompt and message is voiced by a recorded,
+  // child-friendly narrator (mp3 clips under /audio/narration/, cached
+  // by the service worker on first use so they work offline too). The
+  // browser's built-in speech is only a live fallback for a missing or
+  // unplayable clip. The background tune ducks politely under both,
+  // and the family's choice persists in localStorage ("eco-narrate").
   var narr = (function () {
+    var DIR = "/audio/narration/";
     var synth = (typeof window !== "undefined" && window.speechSynthesis) || null;
-    var tts = !!synth && typeof window.SpeechSynthesisUtterance !== "undefined";
+    var tts = !!synth && typeof SpeechSynthesisUtterance !== "undefined";
     var voice = null;
     var buttons = [];
+    var audioEl = null;
+
+    function ensureAudio() {
+      if (!audioEl) {
+        audioEl = new Audio();
+        audioEl.preload = "auto";
+        window.EcoNarr = { el: audioEl };   // tiny hook for debugging
+      }
+      return audioEl;
+    }
 
     function pickVoice() {
       if (!synth) return null;
       var vs = synth.getVoices() || [];
+      var best = null, bestScore = -1e9;
+      // prefer the genuinely natural voices: Google's, Siri's and the
+      // "Natural / Premium"-marked ones; keep the old robotic SAPI and
+      // eSpeak-style voices out of the running entirely.
+      var PREFER = [
+        /google us english/i, /google uk english female/i, /google .*english/i,
+        /aria|jenny|emma|libby|sonia|ava|allison|michelle/i,
+        /samantha|karen|moira|tessa|serena/i,
+        /natural|premium|enhanced|neural/i,
+        /female/i, /^en[-_]/i, /english/i
+      ];
+      var AVOID = /david|mark|george|alex|fred|bruce|ralph|albert|bad news|bells|bubbles|cello|organ|pipe|zarvox|trinoid|whisper|espeak|pico|compact/i;
       for (var i = 0; i < vs.length; i++) {
-        if (/^en[-_]/i.test(vs[i].lang || "")) return (voice = vs[i]);
+        var v = vs[i];
+        var s = (v.lang || "").toLowerCase().indexOf("en") === 0 ? 0 : -1000;
+        for (var p = 0; p < PREFER.length; p++) {
+          if (PREFER[p].test(v.name)) { s += 100 - p; break; }
+        }
+        if (AVOID.test(v.name)) s -= 200;
+        if (s > bestScore) { bestScore = s; best = v; }
       }
-      return (voice = vs[0] || null);
+      voice = best || vs[0] || null;
+      return voice;
     }
     if (tts) {
       pickVoice();
@@ -1642,16 +1674,26 @@
       } catch (e) {}
     }
     function settle() { duck(false); }
-    function speak(text) {
+
+    function stopAudio() {
+      if (!audioEl) return;
+      audioEl.onended = audioEl.onerror = null;
+      try { audioEl.pause(); } catch (e) {}
+    }
+    function stopTTS() {
+      try { if (synth) synth.cancel(); } catch (e) {}
+    }
+
+    function speakTTS(text) {
       if (!tts || !enabled() || !text) return;
       try {
-        synth.cancel();
+        stopTTS();
         var clean = String(text).replace(/[★⭐🔥]/g, "").replace(/\s+/g, " ").trim();
         if (!clean) return;
         var u = new SpeechSynthesisUtterance(clean);
         u.lang = "en-US";
-        u.rate = 0.92;   // a touch slower for little ears
-        u.pitch = 1.08;  // a touch brighter
+        u.rate = 0.95;    // a touch slower for little ears
+        u.pitch = 1.18;   // brighter, kid-like
         if (!voice) pickVoice();
         if (voice) u.voice = voice;
         u.onend = settle;
@@ -1660,6 +1702,48 @@
         synth.speak(u);
       } catch (e) {}
     }
+
+    // Warm the service worker cache for clips we are about to need.
+    // Plain GET, never a range request, so the SW fills its runtime
+    // cache and the clips keep working offline afterwards. On a very
+    // first visit the worker may still be installing while these
+    // fetches fly past it, so rerun them once it is in control.
+    function preload(ids) {
+      var run = function () {
+        (ids || []).forEach(function (id) {
+          try { fetch(DIR + id + ".mp3").catch(function () {}); } catch (e) {}
+        });
+      };
+      run();
+      try {
+        if (!navigator.serviceWorker.controller && navigator.serviceWorker.ready) {
+          navigator.serviceWorker.ready.then(function () {
+            if (navigator.serviceWorker.controller) run();
+          }).catch(function () {});
+        }
+      } catch (e) {}
+    }
+
+    function say(id, text) {
+      if (!enabled() || (!id && !text) || document.hidden) return;
+      stopAudio();
+      stopTTS();
+      if (id) {
+        var el = ensureAudio();
+        el.onended = settle;
+        el.onerror = function () {
+          el.onerror = el.onended = null;
+          speakTTS(text);   // clip missing or unplayable → built-in voice
+        };
+        el.src = DIR + id + ".mp3";
+        duck(true);
+        var p = el.play();
+        if (p && p.catch) p.catch(function () { settle(); });   // blocked before a first tap: stay quiet
+        return;
+      }
+      speakTTS(text);
+    }
+
     function paint(btn) {
       var on = enabled();
       btn.setAttribute("aria-pressed", on ? "true" : "false");
@@ -1667,21 +1751,17 @@
     }
     function bindToggle(btn) {
       if (!btn) return;
-      if (!tts) { btn.hidden = true; return; }
       buttons.push(btn);
       paint(btn);
       btn.addEventListener("click", function () {
         var on = !enabled();
         try { localStorage.setItem("eco-narrate", on ? "on" : "off"); } catch (e) {}
         buttons.forEach(paint);
-        if (on) speak("Read aloud is on! Let's play, Eco Ranger!");
-        else { try { synth.cancel(); } catch (e) {} settle(); }
+        if (on) say("nar-on", "Read aloud is on! Let's play, Eco Ranger!");
+        else { stopAudio(); stopTTS(); settle(); }
       });
     }
-    if (!tts) {
-      try { document.documentElement.classList.add("no-tts"); } catch (e) {}
-    }
-    return { speak: speak, bindToggle: bindToggle, enabled: enabled, supported: tts };
+    return { say: say, speak: speakTTS, bindToggle: bindToggle, preload: preload, enabled: enabled, supported: tts };
   })();
 
   // --- "Which Bin?" Mini-Quiz (diverse Eco Rangers cast + board game questions) ---
@@ -1851,7 +1931,8 @@
         b.classList.remove("is-dim", "is-right", "is-wrong");
       });
       renderPips();
-      narr.speak(item.hostName + ". " + item.name + ". " + item.q);
+      narr.preload(["quiz-q" + (idx + 1), "quiz-ok" + (idx + 1), "quiz-bad" + (idx + 1)]);
+      narr.say("quiz-q" + (idx + 1), item.hostName + ". " + item.name + ". " + item.q);
     }
 
     bins.forEach(function (btn) {
@@ -1883,7 +1964,7 @@
         fbText.textContent = isRight ? item.okText : item.badText;
         fbEl.hidden = false;
         renderPips();
-        narr.speak(isRight ? item.okTitle + " " + item.okText : "Not quite! " + item.badText);
+        narr.say(isRight ? "quiz-ok" + (idx + 1) : "quiz-bad" + (idx + 1), isRight ? item.okTitle + " " + item.okText : "Not quite! " + item.badText);
         playChime(isRight);
       });
     });
@@ -1899,7 +1980,7 @@
         starsEl.textContent = score >= 5 ? "⭐⭐⭐" : (score >= 3 ? "⭐⭐" : "⭐");
         doneTitle.textContent = score === total ? "Perfect! Master Eco Ranger!" : (score >= 4 ? "Awesome Sorting!" : "Good Effort, Ranger!");
         doneCopy.textContent = "Zuri, Ranger Kid & Binny cheer: You sorted " + score + " out of " + total + " items!";
-        narr.speak(doneTitle.textContent + " " + doneCopy.textContent);
+        narr.say("quiz-done-" + score, doneTitle.textContent + " " + doneCopy.textContent);
         if (score >= 4 && typeof burstConfetti === "function") burstConfetti(root);
       }
     });
@@ -2036,7 +2117,15 @@
         s.setAttribute("aria-label", "Pick up " + item.name);
         s.querySelector(".spot-icon").textContent = item.icon;
       });
-      narr.speak(r.title + ". " + r.intro);
+      var warm = ["r" + (rIdx + 1) + "-intro"];
+      if (rIdx < ROUNDS.length - 1) warm.push("round-done");
+      else warm.push("park-finale-3", "park-finale-2", "park-finale-1");
+      r.items.forEach(function (it, k) {
+        warm.push("r" + (rIdx + 1) + "-item" + k + "-ask");
+        warm.push("r" + (rIdx + 1) + "-item" + k + "-msg");
+      });
+      narr.preload(warm);
+      narr.say("r" + (rIdx + 1) + "-intro", r.title + ". " + r.intro);
     }
 
     spots.forEach(function (btn) {
@@ -2049,7 +2138,7 @@
         promptEl.textContent = "Step 2: Which bin takes the " + item.name + "?";
         binBtns.forEach(function (b) { b.disabled = false; });
         if (!hintBox.hidden) hintText.textContent = "Kito's Hint: " + item.hint;
-        narr.speak("Which bin takes the " + item.name + "?");
+        narr.say("r" + (roundIdx + 1) + "-item" + activeIdx + "-ask", "Which bin takes the " + item.name + "?");
       });
     });
 
@@ -2057,6 +2146,7 @@
       b.addEventListener("click", function () {
         if (activeIdx === null) return;
         var r = ROUNDS[roundIdx];
+        var itemIdx = activeIdx;
         var item = r.items[activeIdx];
         var chosen = b.getAttribute("data-park-bin");
         if (chosen === item.bin) {
@@ -2080,7 +2170,7 @@
           hintBox.hidden = true;
           binBtns.forEach(function (x) { x.disabled = true; });
           chime(true);
-          narr.speak(msgText.textContent);
+          narr.say(streak > 0 && streak % 3 === 0 ? "park-streak" : "r" + (roundIdx + 1) + "-item" + itemIdx + "-msg", msgText.textContent);
 
           if (cleaned === r.items.length) {
             var hasNext = roundIdx < ROUNDS.length - 1;
@@ -2092,7 +2182,7 @@
             resetBtn.textContent = hasNext ? "Next Round ▶" : "Play Again ↻";
             resetBtn.hidden = false;
             if (typeof burstConfetti === "function") burstConfetti(root);
-            if (hasNext) narr.speak("Area spotless! Ready for the next location?");
+            if (hasNext) narr.say("round-done", "Area spotless! Hooray! You cleaned every item here. Ready for the next location?");
             else showFinale();
           } else {
             promptEl.textContent = streak >= 3 ? "🔥 On fire! Tap another litter item in the scene!" : "Nice! Tap another litter item in the scene!";
@@ -2103,7 +2193,7 @@
           chime(false);
           msgImg.src = "/img/char-kito.webp";
           msgText.textContent = "Oops! Try another bin for the " + item.name + "—or tap Hint!";
-          narr.speak(msgText.textContent);
+          narr.say("r" + (roundIdx + 1) + "-item" + itemIdx + "-oops", msgText.textContent);
         }
       });
     });
@@ -2116,13 +2206,14 @@
         hintText.textContent = "Kito's Hint: Look closely at the grass, path, bushes, and far-away hills—litter hides everywhere. Tap one to pick it up!";
       }
       hintBox.hidden = !hintBox.hidden;
-      if (!hintBox.hidden) narr.speak(hintText.textContent);
+      if (!hintBox.hidden) narr.say(activeIdx !== null ? "r" + (roundIdx + 1) + "-item" + activeIdx + "-hint" : "park-hint-generic", hintText.textContent);
     });
 
     function showFinale() {
       if (!doneEl) return;
-      var stars = misses <= 2 ? "⭐⭐⭐" : (misses <= 6 ? "⭐⭐" : "⭐");
-      var title = misses <= 2 ? "Perfect Park Hero!" : (misses <= 6 ? "Super Park Ranger!" : "Park Cleanup Champion!");
+      var tier = misses <= 2 ? 3 : (misses <= 6 ? 2 : 1);
+      var stars = tier === 3 ? "⭐⭐⭐" : (tier === 2 ? "⭐⭐" : "⭐");
+      var title = tier === 3 ? "Perfect Park Hero!" : (tier === 2 ? "Super Park Ranger!" : "Park Cleanup Champion!");
       var total = ROUNDS.reduce(function (n, r) { return n + r.items.length; }, 0);
       var copy = "You cleaned all " + total + " pieces of litter across Sunnybrook Park, the Riverbank, and the Schoolyard" +
         (misses === 0 ? "—without a single wrong bin!" : " with just " + (misses === 1 ? "1 little oopsie" : misses + " little oopsies") + ". Great sorting!");
@@ -2131,7 +2222,7 @@
       doneCopyEl.textContent = copy;
       doneEl.hidden = false;
       doneEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
-      narr.speak(title + ". " + copy);
+      narr.say("park-finale-" + tier, title + ". " + copy);
     }
 
     function resetGame() {
