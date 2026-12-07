@@ -11,16 +11,13 @@
   <link rel="icon" type="image/png" href="/img/favicon.png"/>
   <link rel="icon" type="image/png" sizes="192x192" href="/img/icons/icon-192.png"/>
   <link rel="manifest" href="/manifest.webmanifest"/>
-  <meta name="theme-color" content="#1b5e20"/>
+  <meta name="theme-color" content="#27c5ef"/>
   <link rel="apple-touch-icon" sizes="180x180" href="/img/icons/apple-touch-icon.png"/>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
   <meta name="mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-title" content="Eco Rangers"/>
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="/css/styles.css?v=6"/>
+<link rel="stylesheet" href="/css/styles.css?v=12"/>
   <!-- the tagline face: preloaded so the words start rising the moment it lands -->
   <link rel="preload" as="font" type="font/woff2" href="/fonts/lilitaone-latin.woff2" crossorigin/>
   <!-- hero art starts loading immediately: the CSS background is discovered
@@ -189,8 +186,16 @@
 
         <div class="bubble-trail reveal">
           <svg class="trail-path" viewBox="0 0 1000 170" preserveAspectRatio="none" aria-hidden="true">
+            <path class="trail-track" fill="none"
+                  d="M5 132 C 30 152, 60 96, 105 62 C 140 32, 190 24, 221 24 C 252 24, 268 60, 296 96 C 322 130, 344 148, 370 148 C 396 148, 414 116, 446 84 C 474 56, 494 24, 521 24 C 548 24, 566 58, 600 96 C 630 130, 652 153, 677 153 C 702 153, 724 118, 760 88 C 810 44, 900 34, 995 40"/>
             <path class="trail-line" fill="none"
                   d="M5 132 C 30 152, 60 96, 105 62 C 140 32, 190 24, 221 24 C 252 24, 268 60, 296 96 C 322 130, 344 148, 370 148 C 396 148, 414 116, 446 84 C 474 56, 494 24, 521 24 C 548 24, 566 58, 600 96 C 630 130, 652 153, 677 153 C 702 153, 724 118, 760 88 C 810 44, 900 34, 995 40"/>
+          </svg>
+          <svg class="trail-path-vert" viewBox="0 0 400 420" preserveAspectRatio="none" aria-hidden="true">
+            <path class="trail-track" fill="none"
+                  d="M 88 34 C 245 34, 312 68, 312 122 C 312 176, 88 156, 88 210 C 88 264, 312 244, 312 298 C 312 346, 200 342, 200 384"/>
+            <path class="trail-line" fill="none"
+                  d="M 88 34 C 245 34, 312 68, 312 122 C 312 176, 88 156, 88 210 C 88 264, 312 244, 312 298 C 312 346, 200 342, 200 384"/>
           </svg>
           <ol class="steps-trail" aria-label="The five steps">
             <li class="bub" style="--i:0" data-say="build"><span class="n">1</span>Build</li>
@@ -637,6 +642,148 @@
       </div>
     </section>
 
+
+    <!-- ================= WHICH BIN? MINI-GAME ================= -->
+    <section class="section quiz-section" id="which-bin" aria-labelledby="quiz-title">
+      <div class="wrap">
+        <header class="quiz-head reveal">
+          <p class="eyebrow">★ Quick Mini-Game</p>
+          <h2 id="quiz-title">Which Bin Does It Go In?</h2>
+          <p class="lead">
+            Test your Eco Ranger superpowers with 6 real questions from the board game—tap the right bin to feed Binny, The Snack Squad, or The Trash Busters!
+          </p>
+        </header>
+
+        <div class="quiz-card reveal" id="quiz-app">
+          <div class="quiz-topbar">
+            <div class="quiz-pips" id="quiz-pips" aria-label="Progress"></div>
+            <div class="quiz-stats">
+              <span class="quiz-pill" id="quiz-progress">Question 1 / 6</span>
+              <span class="quiz-pill quiz-pill-gold" id="quiz-score">★ 0 pts</span>
+            </div>
+          </div>
+
+          <div class="quiz-stage" id="quiz-stage">
+            <div class="quiz-host-wrap">
+              <img class="quiz-host-avatar" id="quiz-host-avatar" src="/img/char-kito.webp" width="92" height="92" alt="Kito asking the trivia question"/>
+              <div class="quiz-host-bubble">
+                <div>
+                  <span class="quiz-host-name" id="quiz-host-name">Kito asks</span>
+                  <span class="quiz-item-pill"><span id="quiz-item-art" aria-hidden="true">🍌</span> <span id="quiz-item-name">Banana Peel</span></span>
+                </div>
+                <p class="quiz-question" id="quiz-question" style="margin-top:8px;">Waste that easily decomposes in nature and turns into plant food?</p>
+              </div>
+            </div>
+
+            <div class="quiz-bins" role="group" aria-label="Choose the matching bin">
+              <button type="button" class="quiz-bin bin-blue" data-bin="blue">
+                <img src="/img/bin-blue.webp" width="76" height="76" alt="" aria-hidden="true"/>
+                <span class="bin-title">Blue Bin</span>
+                <span class="bin-sub">Recyclables · Binny</span>
+              </button>
+              <button type="button" class="quiz-bin bin-green" data-bin="green">
+                <img src="/img/bin-green.webp" width="76" height="76" alt="" aria-hidden="true"/>
+                <span class="bin-title">Green Bin</span>
+                <span class="bin-sub">Compost · Snack Squad</span>
+              </button>
+              <button type="button" class="quiz-bin bin-grey" data-bin="grey">
+                <img src="/img/bin-grey.webp" width="76" height="76" alt="" aria-hidden="true"/>
+                <span class="bin-title">Grey Bin</span>
+                <span class="bin-sub">General · Trash Busters</span>
+              </button>
+            </div>
+
+            <div class="quiz-feedback" id="quiz-feedback" hidden aria-live="polite">
+              <img class="quiz-fb-avatar" id="quiz-fb-avatar" src="/img/char-binny.webp" width="68" height="68" alt=""/>
+              <div class="quiz-fb-body">
+                <p class="quiz-fb-title" id="quiz-fb-title"></p>
+                <p class="quiz-fb-text" id="quiz-fb-text"></p>
+              </div>
+              <button type="button" class="btn btn-gold quiz-next" id="quiz-next">Next Item ▶</button>
+            </div>
+          </div>
+
+          <div class="quiz-done" id="quiz-done" hidden>
+            <div class="quiz-done-crew" aria-hidden="true">
+              <img src="/img/char-zuri.webp" width="78" height="78" alt=""/>
+              <img src="/img/mascot-thumbs.webp" width="94" height="94" alt=""/>
+              <img src="/img/char-binny.webp" width="78" height="78" alt=""/>
+            </div>
+            <div class="quiz-done-stars" id="quiz-done-stars" aria-hidden="true">⭐⭐⭐</div>
+            <h3 id="quiz-done-title">Super Eco Ranger!</h3>
+            <p class="quiz-done-copy" id="quiz-done-copy">You sorted 6 out of 6 items!</p>
+            <div class="quiz-done-actions">
+              <button type="button" class="btn btn-primary" id="quiz-replay">Play Again ↻</button>
+              <a class="btn btn-gold" href="#log-in">Log Your Win! ↓</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ================= SPOT & SORT PARK CLEAN-UP ================= -->
+    <section class="section park-section" id="park-cleanup" aria-labelledby="park-title">
+      <div class="wrap">
+        <header class="park-head reveal">
+          <p class="eyebrow">★ Park Mission</p>
+          <h2 id="park-title">Spot &amp; Sort: Clean Sunnybrook Park!</h2>
+          <p class="lead">
+            Look closely—hidden litter is tucked into the grass, bushes, and distant hills across 3 rounds! Spot an item, tap it, and sort it into the right bin to make flowers bloom.
+          </p>
+        </header>
+
+        <div class="park-card reveal" id="park-app">
+          <div class="park-topbar">
+            <div class="park-pills">
+              <span class="quiz-pill quiz-pill-gold" id="park-round">Round 1 · Sunnybrook Park</span>
+            <span class="quiz-pill" id="park-count" role="status" aria-live="polite">0 / 5 Cleaned</span>
+            </div>
+            <div class="park-mascot-msg" id="park-msg" aria-live="polite">
+              <img id="park-mascot-img" src="/img/char-zuri.webp" width="44" height="44" alt=""/>
+              <span id="park-msg-text">Zuri says: Scan the bushes and distant hills—tap any hidden item to pick it up!</span>
+            </div>
+            <button type="button" class="btn btn-ghost park-reset-btn" id="park-reset" hidden>Play Again ↻</button>
+          </div>
+
+          <div class="park-scene" id="park-scene">
+            <img class="park-bg" id="park-bg" src="/img/park-cleanup-bg.webp" width="1376" height="768" alt="Sunnybrook Park meadow" loading="lazy"/>
+            <button type="button" class="park-spot" data-spot="0" aria-label="Hidden item 1"><span class="spot-icon" aria-hidden="true">🧴</span></button>
+            <button type="button" class="park-spot" data-spot="1" aria-label="Hidden item 2"><span class="spot-icon" aria-hidden="true">🍌</span></button>
+            <button type="button" class="park-spot" data-spot="2" aria-label="Hidden item 3"><span class="spot-icon" aria-hidden="true">🍬</span></button>
+            <button type="button" class="park-spot" data-spot="3" aria-label="Hidden item 4"><span class="spot-icon" aria-hidden="true">📦</span></button>
+            <button type="button" class="park-spot" data-spot="4" aria-label="Hidden item 5"><span class="spot-icon" aria-hidden="true">🍾</span></button>
+          </div>
+
+          <div class="park-dock" id="park-dock">
+            <p class="park-dock-prompt" id="park-dock-prompt">Step 1: Spot and tap a hidden item in the park!</p>
+            <div class="park-bins" role="group" aria-label="Sort selected litter into a bin">
+              <button type="button" class="park-bin-btn bin-blue" data-park-bin="blue" disabled>
+                <img src="/img/bin-blue.webp" width="52" height="52" alt="" aria-hidden="true"/>
+                <span>Blue Bin<small>Recyclables</small></span>
+              </button>
+              <button type="button" class="park-bin-btn bin-green" data-park-bin="green" disabled>
+                <img src="/img/bin-green.webp" width="52" height="52" alt="" aria-hidden="true"/>
+                <span>Green Bin<small>Compost</small></span>
+              </button>
+              <button type="button" class="park-bin-btn bin-grey" data-park-bin="grey" disabled>
+                <img src="/img/bin-grey.webp" width="52" height="52" alt="" aria-hidden="true"/>
+                <span>Grey Bin<small>General</small></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="park-hint-bar">
+            <button type="button" class="btn btn-ghost park-hint-btn" id="park-hint-btn">💡 Need a Hint?</button>
+            <div class="park-hint-box" id="park-hint-box" hidden>
+              <img src="/img/char-kito.webp" width="40" height="40" alt="Kito thinking"/>
+              <p id="park-hint-text">Kito's Hint: Tap any glowing item on the grass first, then choose its matching bin!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ================= COMIC CORNER ================= -->
     <section class="section game-section" id="comic">
       <div class="wrap">
@@ -700,6 +847,89 @@
         </div>
       </div>
     </section>
+
+    <!-- ================= WATCH & LEARN ================= -->
+    <section class="section watch-section" id="watch">
+      <div class="wrap">
+        <header class="watch-head reveal">
+          <p class="eyebrow">★ Eco Cinema</p>
+          <h2>Watch &amp; Learn!</h2>
+          <p class="lead">
+            Four kid-sized videos that show why sorting trash at home saves our parks, rivers, and planet!
+          </p>
+        </header>
+
+        <div class="watch-grid">
+          <article class="watch-card reveal" style="--w-accent: #27c5ef;">
+            <div class="watch-player" data-yt="EyLJ4158Y3s" data-title="What if We Stopped Recycling? — Peekaboo Kidz">
+              <img class="watch-thumb" src="https://i.ytimg.com/vi/EyLJ4158Y3s/hqdefault.jpg"
+                   alt="Video thumbnail: What if We Stopped Recycling? by Peekaboo Kidz" loading="lazy"/>
+              <span class="watch-tag">Why Sort?</span>
+              <span class="watch-dur">6:37</span>
+              <button class="watch-play" type="button" aria-label="Play video: What if We Stopped Recycling?">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>
+              </button>
+            </div>
+            <div class="watch-body">
+              <h3>What if We Stopped Recycling?</h3>
+              <p class="watch-meta">Peekaboo Kidz · Dr. Binocs</p>
+              <p class="watch-desc">See what happens to our Earth if trash piles up—and how sorting waste keeps nature clean.</p>
+            </div>
+          </article>
+
+          <article class="watch-card reveal" style="--w-accent: #428e41;">
+            <div class="watch-player" data-yt="VlRVPum9cp4" data-title="How Recycling Works! — SciShow Kids">
+              <img class="watch-thumb" src="https://i.ytimg.com/vi/VlRVPum9cp4/hqdefault.jpg"
+                   alt="Video thumbnail: How Recycling Works by SciShow Kids" loading="lazy"/>
+              <span class="watch-tag">How It Works</span>
+              <span class="watch-dur">4:10</span>
+              <button class="watch-play" type="button" aria-label="Play video: How Recycling Works!">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>
+              </button>
+            </div>
+            <div class="watch-body">
+              <h3>How Recycling Works!</h3>
+              <p class="watch-meta">SciShow Kids</p>
+              <p class="watch-desc">Follow plastic bottles and paper after they leave your bin to see what they turn into next.</p>
+            </div>
+          </article>
+
+          <article class="watch-card reveal" style="--w-accent: #ffd500;">
+            <div class="watch-player" data-yt="xk-43GXan3g" data-title="Waste Sorting Song — JunyTony">
+              <img class="watch-thumb" src="https://i.ytimg.com/vi/xk-43GXan3g/hqdefault.jpg"
+                   alt="Video thumbnail: Waste Sorting Song by JunyTony" loading="lazy"/>
+              <span class="watch-tag watch-tag-dark">Sing Along</span>
+              <span class="watch-dur">2:28</span>
+              <button class="watch-play" type="button" aria-label="Play video: Waste Sorting Song">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>
+              </button>
+            </div>
+            <div class="watch-body">
+              <h3>The Waste Sorting Song</h3>
+              <p class="watch-meta">JunyTony · Kids Songs</p>
+              <p class="watch-desc">A catchy sing-along that teaches paper, glass, plastic, and cans in two fun minutes.</p>
+            </div>
+          </article>
+
+          <article class="watch-card reveal" style="--w-accent: #71a649;">
+            <div class="watch-player" data-yt="26IO95Xt5WU" data-title="How Compost Is Made: A Field Trip! — SciShow Kids">
+              <img class="watch-thumb" src="https://i.ytimg.com/vi/26IO95Xt5WU/hqdefault.jpg"
+                   alt="Video thumbnail: How Compost Is Made by SciShow Kids" loading="lazy"/>
+              <span class="watch-tag">Compost Magic</span>
+              <span class="watch-dur">6:42</span>
+              <button class="watch-play" type="button" aria-label="Play video: How Compost Is Made">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>
+              </button>
+            </div>
+            <div class="watch-body">
+              <h3>How Compost Is Made!</h3>
+              <p class="watch-meta">SciShow Kids</p>
+              <p class="watch-desc">Discover how banana peels and food scraps turn into rich plant food instead of smelly trash.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -755,7 +985,7 @@
   </button>
 
   <script src="/js/tune.js"></script>
-  <script src="/js/app.js?v=2"></script>
+  <script src="/js/app.js?v=8"></script>
   <script src="/js/pwa.js?v=3"></script>
 </body>
 </html>

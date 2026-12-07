@@ -30,7 +30,7 @@
  */
 "use strict";
 
-var VERSION = "eco-rangers-v14";
+var VERSION = "eco-rangers-v23";
 
 const PRECACHE = [
     "/",
@@ -47,10 +47,13 @@ const PRECACHE = [
     "/audio/voice-yes.mp3",
     "/challenge.html",
     "/comic.html",
-    "/css/styles.css?v=6",
+    "/css/styles.css?v=12",
     "/fonts/baloo2-var.woff2",
     "/fonts/lilitaone-latin.woff2",
     "/img/badge-sample.svg",
+    "/img/bin-blue.webp",
+    "/img/bin-green.webp",
+    "/img/bin-grey.webp",
     "/img/char-binny.webp",
     "/img/char-kito.webp",
     "/img/char-scraps.webp",
@@ -100,6 +103,13 @@ const PRECACHE = [
     "/img/panels/panel-10.webp",
     "/img/panels/panel-11.webp",
     "/img/panels/panel-12.webp",
+    "/img/comic-bg.webp",
+    "/img/friends-bg.webp",
+    "/img/game-bg.webp",
+    "/img/missions-bg.webp",
+    "/img/park-cleanup-bg.webp",
+    "/img/park-cleanup-river.webp",
+    "/img/park-cleanup-school.webp",
     "/img/pastel-band-bg.webp",
     "/img/screenshots/shot-deck.png",
     "/img/screenshots/shot-game-wide.png",
@@ -107,7 +117,7 @@ const PRECACHE = [
     "/img/win-peek-boy.webp",
     "/img/win-peek-girl.webp",
     "/index.html",
-    "/js/app.js?v=2",
+    "/js/app.js?v=8",
     "/js/pwa.js?v=3",
     "/js/tune.js",
     "/login.html",
