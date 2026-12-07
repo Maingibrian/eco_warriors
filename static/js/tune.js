@@ -280,5 +280,15 @@
     playing: function () { return playing; },
     scheduled: function () { return scheduled; },
     fanfares: function () { return fanfares; },
+    // Read-aloud narration politely ducks the tune while it speaks,
+    // the same way the celebration fanfare does.
+    duckForSpeech: function (on) {
+      if (!ctx || !playing) return;
+      try {
+        var t = ctx.currentTime;
+        musicBus.gain.cancelScheduledValues(t);
+        musicBus.gain.setTargetAtTime(on ? 0.03 : 0.16, t, 0.1);
+      } catch (e) {}
+    },
   };
 })();

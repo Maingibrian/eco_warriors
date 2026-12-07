@@ -1606,6 +1606,84 @@
 
 
 
+  // --- Read-aloud narration for early readers (Web Speech API) ---
+  // Speaks quiz questions, feedback and park-game prompts for kids who
+  // are not great at reading yet. Uses the browser's built-in voices
+  // (no assets, no network), politely ducks the background tune while
+  // speaking, and remembers the family's choice in localStorage.
+  var narr = (function () {
+    var synth = (typeof window !== "undefined" && window.speechSynthesis) || null;
+    var tts = !!synth && typeof window.SpeechSynthesisUtterance !== "undefined";
+    var voice = null;
+    var buttons = [];
+
+    function pickVoice() {
+      if (!synth) return null;
+      var vs = synth.getVoices() || [];
+      for (var i = 0; i < vs.length; i++) {
+        if (/^en[-_]/i.test(vs[i].lang || "")) return (voice = vs[i]);
+      }
+      return (voice = vs[0] || null);
+    }
+    if (tts) {
+      pickVoice();
+      if (typeof synth.onvoiceschanged !== "undefined") {
+        synth.onvoiceschanged = pickVoice;
+      }
+    }
+
+    function enabled() {
+      try { return localStorage.getItem("eco-narrate") !== "off"; } catch (e) { return true; }
+    }
+    function duck(on) {
+      try {
+        var t = window.EcoTune;
+        if (t && typeof t.duckForSpeech === "function") t.duckForSpeech(on);
+      } catch (e) {}
+    }
+    function settle() { duck(false); }
+    function speak(text) {
+      if (!tts || !enabled() || !text) return;
+      try {
+        synth.cancel();
+        var clean = String(text).replace(/[★⭐🔥]/g, "").replace(/\s+/g, " ").trim();
+        if (!clean) return;
+        var u = new SpeechSynthesisUtterance(clean);
+        u.lang = "en-US";
+        u.rate = 0.92;   // a touch slower for little ears
+        u.pitch = 1.08;  // a touch brighter
+        if (!voice) pickVoice();
+        if (voice) u.voice = voice;
+        u.onend = settle;
+        u.onerror = settle;
+        duck(true);
+        synth.speak(u);
+      } catch (e) {}
+    }
+    function paint(btn) {
+      var on = enabled();
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.textContent = on ? "🔊 Read Aloud" : "🔇 Read Aloud";
+    }
+    function bindToggle(btn) {
+      if (!btn) return;
+      if (!tts) { btn.hidden = true; return; }
+      buttons.push(btn);
+      paint(btn);
+      btn.addEventListener("click", function () {
+        var on = !enabled();
+        try { localStorage.setItem("eco-narrate", on ? "on" : "off"); } catch (e) {}
+        buttons.forEach(paint);
+        if (on) speak("Read aloud is on! Let's play, Eco Ranger!");
+        else { try { synth.cancel(); } catch (e) {} settle(); }
+      });
+    }
+    if (!tts) {
+      try { document.documentElement.classList.add("no-tts"); } catch (e) {}
+    }
+    return { speak: speak, bindToggle: bindToggle, enabled: enabled, supported: tts };
+  })();
+
   // --- "Which Bin?" Mini-Quiz (diverse Eco Rangers cast + board game questions) ---
   function initWhichBinQuiz() {
     var root = $("#quiz-app");
@@ -1717,6 +1795,7 @@
     var doneTitle = $("#quiz-done-title");
     var doneCopy = $("#quiz-done-copy");
     var replayBtn = $("#quiz-replay");
+    narr.bindToggle($("#quiz-nar-btn"));
 
     function playChime(ok) {
       try {
@@ -1772,6 +1851,7 @@
         b.classList.remove("is-dim", "is-right", "is-wrong");
       });
       renderPips();
+      narr.speak(item.hostName + ". " + item.name + ". " + item.q);
     }
 
     bins.forEach(function (btn) {
@@ -1803,6 +1883,7 @@
         fbText.textContent = isRight ? item.okText : item.badText;
         fbEl.hidden = false;
         renderPips();
+        narr.speak(isRight ? item.okTitle + " " + item.okText : "Not quite! " + item.badText);
         playChime(isRight);
       });
     });
@@ -1818,6 +1899,7 @@
         starsEl.textContent = score >= 5 ? "⭐⭐⭐" : (score >= 3 ? "⭐⭐" : "⭐");
         doneTitle.textContent = score === total ? "Perfect! Master Eco Ranger!" : (score >= 4 ? "Awesome Sorting!" : "Good Effort, Ranger!");
         doneCopy.textContent = "Zuri, Ranger Kid & Binny cheer: You sorted " + score + " out of " + total + " items!";
+        narr.speak(doneTitle.textContent + " " + doneCopy.textContent);
         if (score >= 4 && typeof burstConfetti === "function") burstConfetti(root);
       }
     });
@@ -1843,37 +1925,43 @@
       {
         title: "Round 1 · Sunnybrook Park",
         bg: "/img/park-cleanup-bg.webp",
-        intro: "Zuri says: Tap any litter item in Sunnybrook Park to pick it up!",
+        intro: "Zuri says: 6 pieces of litter are hiding around Sunnybrook Park—tap one to start!",
         items: [
-          { name: "Plastic Bottle", icon: "🧴", bin: "blue", flower: "🌸", left: "16%", top: "68%", mascot: "/img/char-binny.webp", hint: "Plastic bottles can be melted and recycled—check Binny's Blue Bin!", msg: "Binny cheers: Plastic bottle recycled—a pink flower bloomed!" },
-          { name: "Banana Peel", icon: "🍌", bin: "green", flower: "🌻", left: "36%", top: "76%", mascot: "/img/char-scraps.webp", hint: "Food scraps like banana peels turn into plant food in the Green Bin!", msg: "The Snack Squad says: Compost power! A sunflower sprouted!" },
-          { name: "Sticky Wrapper", icon: "🍬", bin: "grey", flower: "🌼", left: "55%", top: "80%", mascot: "/img/char-trash.webp", hint: "Sticky sweet wrappers can't be recycled or composted—use the Grey Bin!", msg: "Trash Busters salute: Wrapper safely binned—daisies bloomed!" },
-          { name: "Cardboard Box", icon: "📦", bin: "blue", flower: "🌷", left: "72%", top: "65%", mascot: "/img/char-kito.webp", hint: "Clean paper and cardboard boxes belong in the Blue Recyclables Bin!", msg: "Kito cheers: Clean box recycled—a bright tulip popped up!" },
-          { name: "Broken Glass", icon: "🍾", bin: "grey", flower: "🌺", left: "85%", top: "78%", mascot: "/img/char-zuri.webp", hint: "Sharp broken glass goes safely into the Grey General Waste Bin!", msg: "Zuri says: Park is safe now—a hibiscus bloomed!" }
+          { name: "Plastic Bottle", icon: "🧴", bin: "blue", flower: "🌸", left: "13%", top: "74%", rot: -8, depth: 1, mascot: "/img/char-binny.webp", hint: "Plastic bottles can be melted and recycled—check Binny's Blue Bin!", msg: "Binny cheers: Plastic bottle recycled—a pink flower bloomed!" },
+          { name: "Banana Peel", icon: "🍌", bin: "green", flower: "🌻", left: "33%", top: "81%", rot: 6, depth: 1, mascot: "/img/char-scraps.webp", hint: "Food scraps like banana peels turn into plant food in the Green Bin!", msg: "The Snack Squad says: Compost power! A sunflower sprouted!" },
+          { name: "Sticky Wrapper", icon: "🍬", bin: "grey", flower: "🌼", left: "51%", top: "58%", rot: -6, depth: 0.84, mascot: "/img/char-trash.webp", hint: "Sticky sweet wrappers can't be recycled or composted—use the Grey Bin!", msg: "Trash Busters salute: Wrapper safely binned—daisies bloomed!" },
+          { name: "Cardboard Box", icon: "📦", bin: "blue", flower: "🌷", left: "69%", top: "67%", rot: 10, depth: 0.92, mascot: "/img/char-kito.webp", hint: "Clean paper and cardboard boxes belong in the Blue Recyclables Bin!", msg: "Kito cheers: Clean box recycled—a bright tulip popped up!" },
+          { name: "Broken Glass", icon: "🍾", bin: "grey", flower: "🌺", left: "87%", top: "77%", rot: -10, depth: 1, mascot: "/img/char-zuri.webp", hint: "Sharp broken glass goes safely into the Grey General Waste Bin!", msg: "Zuri says: Park is safe now—a hibiscus bloomed!" },
+          { name: "Newspaper", icon: "📰", bin: "blue", flower: "🌸", left: "22%", top: "39%", rot: 8, depth: 0.7, alpha: 0.9, mascot: "/img/char-binny.webp", hint: "Dry paper and newspapers are recycled in the Blue Bin!", msg: "Binny cheers: Newspaper recycled—a cherry blossom bloomed!" }
         ]
       },
       {
         title: "Round 2 · Riverbank Picnic",
         bg: "/img/park-cleanup-river.webp",
-        intro: "Kito says: Let's clean the Riverbank Picnic before trash reaches the stream!",
+        intro: "Kito says: 7 sneakier pieces at the Riverbank Picnic—check the far grass too!",
         items: [
-          { name: "Soda Can", icon: "🥫", bin: "blue", flower: "🪷", left: "18%", top: "70%", mascot: "/img/char-binny.webp", hint: "Metal cans are super recyclable—drop them in the Blue Bin!", msg: "Binny cheers: Aluminum can recycled—a lotus bloomed by the stream!" },
-          { name: "Apple Core", icon: "🍎", bin: "green", flower: "🌼", left: "38%", top: "64%", mascot: "/img/char-scraps.webp", hint: "Fruit cores break down naturally into compost—try the Green Bin!", msg: "The Snack Squad cheers: Apple core composted—daisies popped up!" },
-          { name: "Juice Pouch", icon: "🧃", bin: "grey", flower: "🌸", left: "54%", top: "78%", mascot: "/img/char-trash.webp", hint: "Mixed foil-and-plastic juice pouches belong in the Grey Bin!", msg: "Trash Busters salute: Juice pouch binned—a blossom appeared!" },
-          { name: "Newspaper", icon: "📰", bin: "blue", flower: "🌻", left: "71%", top: "73%", mascot: "/img/char-kito.webp", hint: "Dry paper and newspapers are recycled in the Blue Bin!", msg: "Kito cheers: Paper recycled—a bright sunflower sprouted!" },
-          { name: "Plastic Bag", icon: "🛍️", bin: "grey", flower: "🌷", left: "86%", top: "68%", mascot: "/img/char-zuri.webp", hint: "Thin, dirty plastic bags tangle recycling machines—use the Grey Bin!", msg: "Zuri cheers: Stream is safe—a tulip bloomed!" }
+          { name: "Soda Can", icon: "🥫", bin: "blue", flower: "🪷", left: "11%", top: "73%", rot: 8, depth: 1, mascot: "/img/char-binny.webp", hint: "Metal cans are super recyclable—drop them in the Blue Bin!", msg: "Binny cheers: Aluminum can recycled—a lotus bloomed by the stream!" },
+          { name: "Apple Core", icon: "🍎", bin: "green", flower: "🌼", left: "29%", top: "82%", rot: -6, depth: 1, mascot: "/img/char-scraps.webp", hint: "Fruit cores break down naturally into compost—try the Green Bin!", msg: "The Snack Squad cheers: Apple core composted—daisies popped up!" },
+          { name: "Juice Pouch", icon: "🧃", bin: "grey", flower: "🌸", left: "45%", top: "63%", rot: 10, depth: 0.86, mascot: "/img/char-trash.webp", hint: "Mixed foil-and-plastic juice pouches belong in the Grey Bin!", msg: "Trash Busters salute: Juice pouch binned—a blossom appeared!" },
+          { name: "Glass Jar", icon: "🫙", bin: "blue", flower: "🌻", left: "62%", top: "47%", rot: -8, depth: 0.74, alpha: 0.92, mascot: "/img/char-kito.webp", hint: "Glass jars and bottles get melted and reborn—Blue Bin, please!", msg: "Kito cheers: Jar recycled—a bright sunflower sprouted!" },
+          { name: "Plastic Bag", icon: "🛍️", bin: "grey", flower: "🌷", left: "80%", top: "71%", rot: 6, depth: 0.95, mascot: "/img/char-zuri.webp", hint: "Thin, dirty plastic bags tangle recycling machines—use the Grey Bin!", msg: "Zuri cheers: Stream is safe—a tulip bloomed!" },
+          { name: "Watermelon Rind", icon: "🍉", bin: "green", flower: "🌺", left: "19%", top: "52%", rot: -6, depth: 0.76, alpha: 0.92, mascot: "/img/char-scraps.webp", hint: "Fruit rinds rot into rich compost—feed them to the Green Bin!", msg: "The Snack Squad says: Rind composted—a hibiscus bloomed!" },
+          { name: "Bread Crusts", icon: "🥖", bin: "green", flower: "🌸", left: "53%", top: "34%", rot: 8, depth: 0.7, alpha: 0.9, mascot: "/img/char-scraps.webp", hint: "Bread and crusts are food scraps—the Green Bin loves them!", msg: "The Snack Squad cheers: Crusts composted—blossoms everywhere!" }
         ]
       },
       {
         title: "Round 3 · Schoolyard Garden",
         bg: "/img/park-cleanup-school.webp",
-        intro: "Ranger Kid says: Final round! Clean the Schoolyard Garden so veggies thrive!",
+        intro: "Ranger Kid says: Final round! 8 pieces in the Schoolyard Garden—some hide far away!",
         items: [
-          { name: "Milk Jug", icon: "🥛", bin: "blue", flower: "🌻", left: "15%", top: "74%", mascot: "/img/char-binny.webp", hint: "Clean plastic jugs are recyclable—toss it in the Blue Bin!", msg: "Binny cheers: Milk jug recycled—a sunflower grew tall!" },
-          { name: "Orange Peel", icon: "🍊", bin: "green", flower: "🌺", left: "34%", top: "79%", mascot: "/img/char-scraps.webp", hint: "Citrus peels feed the garden soil—put them in the Green Compost Bin!", msg: "The Snack Squad cheers: Garden soil is happy—a hibiscus bloomed!" },
-          { name: "Chip Bag", icon: "🥨", bin: "grey", flower: "🌼", left: "52%", top: "71%", mascot: "/img/char-trash.webp", hint: "Foil-lined snack bags can't be recycled—use the Grey Bin!", msg: "Trash Busters salute: Chip bag cleared—daisies bloomed!" },
-          { name: "Eggshell", icon: "🥚", bin: "green", flower: "🌷", left: "69%", top: "77%", mascot: "/img/char-scraps.webp", hint: "Eggshells add calcium to garden compost—pick the Green Bin!", msg: "The Snack Squad cheers: Eggshell composted—a tulip bloomed!" },
-          { name: "Plastic Cup", icon: "🥤", bin: "blue", flower: "🌸", left: "84%", top: "66%", mascot: "/img/char-zuri.webp", hint: "Clean plastic cups can be recycled—choose the Blue Bin!", msg: "Zuri cheers: Schoolyard is spotless—a cherry blossom bloomed!" }
+          { name: "Milk Jug", icon: "🥛", bin: "blue", flower: "🌻", left: "9%", top: "75%", rot: -8, depth: 1, mascot: "/img/char-binny.webp", hint: "Clean plastic jugs are recyclable—toss it in the Blue Bin!", msg: "Binny cheers: Milk jug recycled—a sunflower grew tall!" },
+          { name: "Orange Peel", icon: "🍊", bin: "green", flower: "🌺", left: "26%", top: "66%", rot: 6, depth: 0.9, mascot: "/img/char-scraps.webp", hint: "Citrus peels feed the garden soil—put them in the Green Compost Bin!", msg: "The Snack Squad cheers: Garden soil is happy—a hibiscus bloomed!" },
+          { name: "Chip Bag", icon: "🥨", bin: "grey", flower: "🌼", left: "42%", top: "57%", rot: -10, depth: 0.82, mascot: "/img/char-trash.webp", hint: "Foil-lined snack bags can't be recycled—use the Grey Bin!", msg: "Trash Busters salute: Chip bag cleared—daisies bloomed!" },
+          { name: "Eggshell", icon: "🥚", bin: "green", flower: "🌷", left: "58%", top: "72%", rot: 8, depth: 0.95, mascot: "/img/char-scraps.webp", hint: "Eggshells add calcium to garden compost—pick the Green Bin!", msg: "The Snack Squad cheers: Eggshell composted—a tulip bloomed!" },
+          { name: "Plastic Cup", icon: "🥤", bin: "blue", flower: "🌸", left: "76%", top: "62%", rot: -6, depth: 0.86, mascot: "/img/char-zuri.webp", hint: "Clean plastic cups can be recycled—choose the Blue Bin!", msg: "Zuri cheers: Schoolyard is spotless—a cherry blossom bloomed!" },
+          { name: "Crumpled Paper", icon: "📄", bin: "blue", flower: "🌸", left: "16%", top: "37%", rot: 10, depth: 0.7, alpha: 0.9, mascot: "/img/char-kito.webp", hint: "Clean paper, even crumpled, is recyclable—Blue Bin!", msg: "Kito cheers: Paper recycled—blossoms popped up!" },
+          { name: "Broken Ruler", icon: "📏", bin: "grey", flower: "🌼", left: "68%", top: "30%", rot: -8, depth: 0.72, alpha: 0.88, mascot: "/img/char-trash.webp", hint: "Mixed plastic school supplies can't be recycled—Grey Bin!", msg: "Trash Busters salute: Ruler binned—daisies bloomed!" },
+          { name: "Teabag", icon: "🍵", bin: "green", flower: "🌺", left: "85%", top: "44%", rot: 12, depth: 0.76, alpha: 0.9, mascot: "/img/char-zuri.webp", hint: "Used teabags are plant food waiting to happen—Green Bin!", msg: "Zuri says: Garden tea break over—a hibiscus bloomed!" }
         ]
       }
     ];
@@ -1894,6 +1982,14 @@
     var roundIdx = 0;
     var activeIdx = null;
     var cleaned = 0;
+    var totalCleaned = 0;   // across all three rounds
+    var misses = 0;         // wrong bins across the whole game
+    var streak = 0;         // correct sorts in a row
+    var doneEl = $("#park-done");
+    var doneStarsEl = $("#park-done-stars");
+    var doneTitleEl = $("#park-done-title");
+    var doneCopyEl = $("#park-done-copy");
+    narr.bindToggle($("#park-nar-btn"));
 
     function chime(ok) {
       try {
@@ -1928,13 +2024,19 @@
       binBtns.forEach(function (x) { x.disabled = true; });
       spots.forEach(function (s, i) {
         var item = r.items[i];
+        if (!item) { s.hidden = true; return; }   // extra spots when a round has fewer items
+        s.hidden = false;
         s.disabled = false;
         s.classList.remove("is-clean", "is-picked");
         s.style.left = item.left;
         s.style.top = item.top;
+        s.style.setProperty("--rot", (item.rot || 0) + "deg");
+        s.style.setProperty("--depth", item.depth || 1);
+        s.style.setProperty("--alpha", item.alpha || 0.94);
         s.setAttribute("aria-label", "Pick up " + item.name);
         s.querySelector(".spot-icon").textContent = item.icon;
       });
+      narr.speak(r.title + ". " + r.intro);
     }
 
     spots.forEach(function (btn) {
@@ -1947,6 +2049,7 @@
         promptEl.textContent = "Step 2: Which bin takes the " + item.name + "?";
         binBtns.forEach(function (b) { b.disabled = false; });
         if (!hintBox.hidden) hintText.textContent = "Kito's Hint: " + item.hint;
+        narr.speak("Which bin takes the " + item.name + "?");
       });
     });
 
@@ -1963,29 +2066,44 @@
           spotBtn.disabled = true;
           spotBtn.querySelector(".spot-icon").textContent = item.flower;
           cleaned += 1;
+          totalCleaned += 1;
+          streak += 1;
           countEl.textContent = cleaned + " / " + r.items.length + " Cleaned";
           msgImg.src = item.mascot;
           msgText.textContent = item.msg;
+          if (streak > 0 && streak % 3 === 0) {
+            msgImg.src = "/img/mascot-thumbs.webp";
+            msgText.textContent = "🔥 " + streak + " in a row! Super sorting streak—keep going, Ranger!";
+            if (typeof burstConfetti === "function") burstConfetti(root);
+          }
           activeIdx = null;
           hintBox.hidden = true;
           binBtns.forEach(function (x) { x.disabled = true; });
           chime(true);
+          narr.speak(msgText.textContent);
 
           if (cleaned === r.items.length) {
             var hasNext = roundIdx < ROUNDS.length - 1;
             promptEl.textContent = hasNext ? "Area spotless! Ready for the next location?" : "All 3 locations are spotless and blooming!";
             msgImg.src = "/img/mascot-thumbs.webp";
-            msgText.textContent = "Hooray! You cleaned all 5 items here—every flower is blooming!";
+            msgText.textContent = hasNext
+              ? "Hooray! You cleaned all " + r.items.length + " items here—every flower is blooming!"
+              : "Hooray! You cleaned every last piece of litter—Sunnybrook is blooming everywhere!";
             resetBtn.textContent = hasNext ? "Next Round ▶" : "Play Again ↻";
             resetBtn.hidden = false;
             if (typeof burstConfetti === "function") burstConfetti(root);
+            if (hasNext) narr.speak("Area spotless! Ready for the next location?");
+            else showFinale();
           } else {
-            promptEl.textContent = "Nice! Tap another litter item in the scene!";
+            promptEl.textContent = streak >= 3 ? "🔥 On fire! Tap another litter item in the scene!" : "Nice! Tap another litter item in the scene!";
           }
         } else {
+          streak = 0;
+          misses += 1;
           chime(false);
           msgImg.src = "/img/char-kito.webp";
           msgText.textContent = "Oops! Try another bin for the " + item.name + "—or tap Hint!";
+          narr.speak(msgText.textContent);
         }
       });
     });
@@ -1995,15 +2113,41 @@
       if (activeIdx !== null) {
         hintText.textContent = "Kito's Hint: " + r.items[activeIdx].hint;
       } else {
-        hintText.textContent = "Kito's Hint: Look closely at the grass, path, and bushes for 5 hidden items—tap one to pick it up!";
+        hintText.textContent = "Kito's Hint: Look closely at the grass, path, bushes, and far-away hills—litter hides everywhere. Tap one to pick it up!";
       }
       hintBox.hidden = !hintBox.hidden;
+      if (!hintBox.hidden) narr.speak(hintText.textContent);
     });
 
+    function showFinale() {
+      if (!doneEl) return;
+      var stars = misses <= 2 ? "⭐⭐⭐" : (misses <= 6 ? "⭐⭐" : "⭐");
+      var title = misses <= 2 ? "Perfect Park Hero!" : (misses <= 6 ? "Super Park Ranger!" : "Park Cleanup Champion!");
+      var total = ROUNDS.reduce(function (n, r) { return n + r.items.length; }, 0);
+      var copy = "You cleaned all " + total + " pieces of litter across Sunnybrook Park, the Riverbank, and the Schoolyard" +
+        (misses === 0 ? "—without a single wrong bin!" : " with just " + (misses === 1 ? "1 little oopsie" : misses + " little oopsies") + ". Great sorting!");
+      doneStarsEl.textContent = stars;
+      doneTitleEl.textContent = title;
+      doneCopyEl.textContent = copy;
+      doneEl.hidden = false;
+      doneEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      narr.speak(title + ". " + copy);
+    }
+
+    function resetGame() {
+      totalCleaned = 0;
+      misses = 0;
+      streak = 0;
+      if (doneEl) doneEl.hidden = true;
+      loadRound(0);
+    }
+
     resetBtn.addEventListener("click", function () {
-      var nextIdx = roundIdx < ROUNDS.length - 1 ? roundIdx + 1 : 0;
-      loadRound(nextIdx);
+      if (roundIdx < ROUNDS.length - 1) loadRound(roundIdx + 1);
+      else resetGame();
     });
+    var doneReplayBtn = $("#park-done-replay");
+    if (doneReplayBtn) doneReplayBtn.addEventListener("click", resetGame);
 
     loadRound(0);
   }

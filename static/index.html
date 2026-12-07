@@ -17,7 +17,7 @@
   <meta name="mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-title" content="Eco Rangers"/>
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
-<link rel="stylesheet" href="/css/styles.css?v=12"/>
+<link rel="stylesheet" href="/css/styles.css?v=13"/>
   <!-- the tagline face: preloaded so the words start rising the moment it lands -->
   <link rel="preload" as="font" type="font/woff2" href="/fonts/lilitaone-latin.woff2" crossorigin/>
   <!-- hero art starts loading immediately: the CSS background is discovered
@@ -650,7 +650,7 @@
           <p class="eyebrow">★ Quick Mini-Game</p>
           <h2 id="quiz-title">Which Bin Does It Go In?</h2>
           <p class="lead">
-            Test your Eco Ranger superpowers with 6 real questions from the board game—tap the right bin to feed Binny, The Snack Squad, or The Trash Busters!
+            Test your Eco Ranger superpowers with 6 real questions from the board game—tap the right bin to feed Binny, The Snack Squad, or The Trash Busters! Not reading yet? Tap 🔊 Read Aloud and the rangers will read every question to you.
           </p>
         </header>
 
@@ -660,6 +660,7 @@
             <div class="quiz-stats">
               <span class="quiz-pill" id="quiz-progress">Question 1 / 6</span>
               <span class="quiz-pill quiz-pill-gold" id="quiz-score">★ 0 pts</span>
+              <button type="button" class="quiz-pill quiz-nar-btn" id="quiz-nar-btn" aria-pressed="true" title="Read the questions aloud">🔊 Read Aloud</button>
             </div>
           </div>
 
@@ -729,7 +730,7 @@
           <p class="eyebrow">★ Park Mission</p>
           <h2 id="park-title">Spot &amp; Sort: Clean Sunnybrook Park!</h2>
           <p class="lead">
-            Look closely—hidden litter is tucked into the grass, bushes, and distant hills across 3 rounds! Spot an item, tap it, and sort it into the right bin to make flowers bloom.
+            Look closely—21 pieces of litter hide in the grass, bushes, and distant hills across 3 rounds of 6, 7, and 8 items! Spot one, tap it, and sort it into the right bin to make flowers bloom. Streaks of perfect sorting earn extra cheers!
           </p>
         </header>
 
@@ -737,7 +738,8 @@
           <div class="park-topbar">
             <div class="park-pills">
               <span class="quiz-pill quiz-pill-gold" id="park-round">Round 1 · Sunnybrook Park</span>
-            <span class="quiz-pill" id="park-count" role="status" aria-live="polite">0 / 5 Cleaned</span>
+              <span class="quiz-pill" id="park-count">0 / 6 Cleaned</span>
+              <button type="button" class="quiz-pill quiz-nar-btn" id="park-nar-btn" aria-pressed="true" title="Read the game aloud">🔊 Read Aloud</button>
             </div>
             <div class="park-mascot-msg" id="park-msg" aria-live="polite">
               <img id="park-mascot-img" src="/img/char-zuri.webp" width="44" height="44" alt=""/>
@@ -753,6 +755,9 @@
             <button type="button" class="park-spot" data-spot="2" aria-label="Hidden item 3"><span class="spot-icon" aria-hidden="true">🍬</span></button>
             <button type="button" class="park-spot" data-spot="3" aria-label="Hidden item 4"><span class="spot-icon" aria-hidden="true">📦</span></button>
             <button type="button" class="park-spot" data-spot="4" aria-label="Hidden item 5"><span class="spot-icon" aria-hidden="true">🍾</span></button>
+            <button type="button" class="park-spot" data-spot="5" aria-label="Hidden item 6"><span class="spot-icon" aria-hidden="true">📰</span></button>
+            <button type="button" class="park-spot" data-spot="6" aria-label="Hidden item 7"><span class="spot-icon" aria-hidden="true">🫙</span></button>
+            <button type="button" class="park-spot" data-spot="7" aria-label="Hidden item 8"><span class="spot-icon" aria-hidden="true">🍵</span></button>
           </div>
 
           <div class="park-dock" id="park-dock">
@@ -778,6 +783,20 @@
             <div class="park-hint-box" id="park-hint-box" hidden>
               <img src="/img/char-kito.webp" width="40" height="40" alt="Kito thinking"/>
               <p id="park-hint-text">Kito's Hint: Tap any glowing item on the grass first, then choose its matching bin!</p>
+            </div>
+          </div>
+
+          <div class="quiz-done park-done" id="park-done" hidden aria-live="polite">
+            <div class="quiz-done-crew" aria-hidden="true">
+              <img src="/img/char-zuri.webp" width="92" height="92" alt=""/>
+              <img src="/img/mascot-thumbs.webp" width="92" height="92" alt=""/>
+              <img src="/img/char-binny.webp" width="92" height="92" alt=""/>
+            </div>
+            <div class="quiz-done-stars" id="park-done-stars" aria-hidden="true">⭐⭐⭐</div>
+            <h3 id="park-done-title">Perfect Park Hero!</h3>
+            <p class="quiz-done-copy" id="park-done-copy">You cleaned all 21 pieces of litter!</p>
+            <div class="quiz-done-actions">
+              <button type="button" class="btn btn-ghost" id="park-done-replay">Play Again ↻</button>
             </div>
           </div>
         </div>
@@ -985,7 +1004,7 @@
   </button>
 
   <script src="/js/tune.js"></script>
-  <script src="/js/app.js?v=8"></script>
+  <script src="/js/app.js?v=10"></script>
   <script src="/js/pwa.js?v=3"></script>
 </body>
 </html>

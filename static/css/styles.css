@@ -3351,7 +3351,7 @@ button.hero-alt {
 .park-pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .park-spot {
   position: absolute;
-  min-width: 44px; min-height: 44px;
+  min-width: 48px; min-height: 48px;
   transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(var(--depth, 1));
   background: transparent;
   border: none;
@@ -3449,3 +3449,25 @@ button.hero-alt {
   border: 2px solid var(--gold);
 }
 .park-hint-box p { margin: 0; font-size: 0.9rem; font-weight: 700; color: var(--ink); }
+
+/* ---------- Read Aloud narration toggles + park finale (v13) ---------- */
+/* The Web Speech read-aloud pill lives in both game topbars. When the
+   browser has no speech voices at all, app.js adds .no-tts and the
+   toggle politely disappears instead of promising something it can't
+   do. */
+.quiz-nar-btn {
+  cursor: pointer;
+  font-family: var(--font-head);
+  border: 2px dashed rgba(255, 213, 0, 0);
+  transition: opacity 0.16s ease, border-color 0.16s ease;
+}
+.quiz-nar-btn[aria-pressed="false"] { opacity: 0.55; }
+.quiz-nar-btn[aria-pressed="true"] { border-color: rgba(255, 213, 0, 0.6); }
+.no-tts .quiz-nar-btn { display: none; }
+
+/* Extra park spots beyond a round's item count are hidden, and the
+   hidden attribute must win over .park-spot's own display rule. */
+.park-spot[hidden] { display: none; }
+
+/* The end-of-game celebration panel (shares .quiz-done styling). */
+.park-done { margin-top: 18px; }
