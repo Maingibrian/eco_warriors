@@ -3471,3 +3471,53 @@ button.hero-alt {
 
 /* The end-of-game celebration panel (shares .quiz-done styling). */
 .park-done { margin-top: 18px; }
+
+/* ============================================================
+   Heading review fix: the quiz, park and watch section headers
+   and the leaderboard card title were plain green text — "just
+   characters" — while every other section heading sits on the
+   green sign board (.win-banner > .win-board). These rules let
+   those four headers reuse the exact same component: same green
+   gradient panel, gold border, gold eyebrow and cream Baloo 2
+   title, so the whole page shares one design language.
+
+   .win-banner.sign  = a sign board inside a section header
+   .wide             = the longer titles (quiz, park) get a wider
+                       board so the heading stays on one line on
+                       desktop, like the established boards do
+   ============================================================ */
+.win-banner.sign { max-width: 720px; margin: 0 auto 0; }
+.win-banner.sign.wide { max-width: 800px; }
+.win-banner.sign .win-board { border-radius: 24px; }
+/* a step shorter than the banner rangers: the quiz/park titles run
+   longer, so the peeks must not reach into the text */
+.win-banner.sign .win-peek { height: clamp(96px, 15vw, 168px); }
+
+/* The quiz/park/watch eyebrows keep their pill chrome rules
+   (.quiz-head .eyebrow etc.), which must not show on the board —
+   reset them to the plain gold board kicker. Equal specificity,
+   but this block sits later in the file, so it wins. */
+.win-board .eyebrow {
+  background: none; box-shadow: none; padding: 0;
+  color: #ffe08a; font-size: clamp(0.95rem, 3.4vw, 1.2rem); margin-bottom: 4px;
+}
+
+/* long titles need room for the peeking rangers: widen the header
+   boxes that previously capped the boards at 620-660px */
+.quiz-head, .park-head, .watch-head { max-width: 860px; }
+
+/* phones: the long quiz/park titles would collide with the peeks,
+   so the signs drop the rangers and relax the board padding */
+@media (max-width: 719px) {
+  .win-banner.sign .win-peek { display: none; }
+  .win-banner.sign .win-board { padding-inline: 26px; }
+}
+
+/* leaderboard: the same board as a slim title plate on the white
+   card, leaving the rosette its space on top */
+.lb-head .win-board {
+  max-width: 560px; margin: 22px auto 16px;
+  padding: 12px 64px 14px; border-width: 3px; border-radius: 20px;
+}
+.lb-head .win-board h2 { font-size: clamp(1.5rem, 4.6vw, 2.3rem); }
+@media (max-width: 480px) { .lb-head .win-board { padding-inline: 18px; } }

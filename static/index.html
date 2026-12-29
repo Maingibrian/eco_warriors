@@ -348,8 +348,10 @@
           <div class="leaderboard reveal" id="leaderboard">
           <span class="lb-rosette" aria-hidden="true">🏆</span>
           <div class="lb-head">
-            <p class="eyebrow">Hall of Fame</p>
-            <h2>The Ranger Leaderboard</h2>
+            <div class="win-board lb-title">
+              <p class="eyebrow">Hall of Fame</p>
+              <h2>The Ranger Leaderboard</h2>
+            </div>
             <p class="lb-lead">The story crew set the pace — log your win and climb past them!</p>
             <p class="lb-total" id="lb-total"></p>
           </div>
@@ -647,8 +649,18 @@
     <section class="section quiz-section" id="which-bin" aria-labelledby="quiz-title">
       <div class="wrap">
         <header class="quiz-head reveal">
-          <p class="eyebrow">★ Quick Mini-Game</p>
-          <h2 id="quiz-title">Which Bin Does It Go In?</h2>
+          <!-- heading sits on the same green sign board as the other sections
+               (.peek-boy / .peek-girl only mean left / right here) -->
+          <div class="win-banner sign wide reveal">
+            <img class="win-peek peek-boy" src="/img/win-peek-girl.webp" width="547" height="640"
+                 alt="" aria-hidden="true" loading="lazy"/>
+            <img class="win-peek peek-girl" src="/img/win-peek-boy.webp" width="640" height="443"
+                 alt="" aria-hidden="true" loading="lazy"/>
+            <div class="win-board">
+              <p class="eyebrow">★ Quick Mini-Game</p>
+              <h2 id="quiz-title">Which Bin Does It Go In?</h2>
+            </div>
+          </div>
           <p class="lead">
             Test your Eco Ranger superpowers with 6 real questions from the board game—tap the right bin to feed Binny, The Snack Squad, or The Trash Busters! Not reading yet? Tap 🔊 Read Aloud and the rangers will read every question to you.
           </p>
@@ -727,8 +739,17 @@
     <section class="section park-section" id="park-cleanup" aria-labelledby="park-title">
       <div class="wrap">
         <header class="park-head reveal">
-          <p class="eyebrow">★ Park Mission</p>
-          <h2 id="park-title">Spot &amp; Sort: Clean Sunnybrook Park!</h2>
+          <!-- heading sits on the same green sign board as the other sections -->
+          <div class="win-banner sign wide reveal">
+            <img class="win-peek peek-boy" src="/img/char-kito.webp" width="547" height="640"
+                 alt="" aria-hidden="true" loading="lazy"/>
+            <img class="win-peek peek-girl" src="/img/char-zuri.webp" width="640" height="443"
+                 alt="" aria-hidden="true" loading="lazy"/>
+            <div class="win-board">
+              <p class="eyebrow">★ Park Mission</p>
+              <h2 id="park-title">Spot &amp; Sort: Clean Sunnybrook Park!</h2>
+            </div>
+          </div>
           <p class="lead">
             Look closely—21 pieces of litter hide in the grass, bushes, and distant hills across 3 rounds of 6, 7, and 8 items! Spot one, tap it, and sort it into the right bin to make flowers bloom. Streaks of perfect sorting earn extra cheers!
           </p>
@@ -871,8 +892,17 @@
     <section class="section watch-section" id="watch">
       <div class="wrap">
         <header class="watch-head reveal">
-          <p class="eyebrow">★ Eco Cinema</p>
-          <h2>Watch &amp; Learn!</h2>
+          <!-- heading sits on the same green sign board as the other sections -->
+          <div class="win-banner sign reveal">
+            <img class="win-peek peek-boy" src="/img/win-peek-boy.webp" width="640" height="443"
+                 alt="" aria-hidden="true" loading="lazy"/>
+            <img class="win-peek peek-girl" src="/img/win-peek-girl.webp" width="547" height="640"
+                 alt="" aria-hidden="true" loading="lazy"/>
+            <div class="win-board">
+              <p class="eyebrow">★ Eco Cinema</p>
+              <h2>Watch &amp; Learn!</h2>
+            </div>
+          </div>
           <p class="lead">
             Four kid-sized videos that show why sorting trash at home saves our parks, rivers, and planet!
           </p>
