@@ -22,6 +22,18 @@
   var $ = function (sel, ctx) { return (ctx || document).querySelector(sel); };
   var $$ = function (sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); };
 
+  // One shared AudioContext for the game chimes. The old code created a
+  // fresh context on every answer; browsers cap live contexts at about
+  // six, so late in a long game the chimes silently stopped playing.
+  var chimeCtx = null;
+  function chimeContext() {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!chimeCtx) chimeCtx = new Ctx();
+    if (chimeCtx.state === "suspended") chimeCtx.resume();
+    return chimeCtx;
+  }
+
   // Stats chips can appear more than once on a page (and do in the merged
   // static preview), so they are collected as lists, not single elements.
   var statItems = $$("#stat-items");
@@ -1724,7 +1736,33 @@
       } catch (e) {}
     }
 
-    function say(id, text) {
+    // A say() that fires before the visitor's first tap (the quiz's first
+    // question, the park intro) is blocked by autoplay rules and would be
+    // lost forever. Keep it, with the section it belongs to, and speak it
+    // on the first real gesture — but only when that gesture happens
+    // outside the section (a tap on a bin brings its own voice) and the
+    // section is actually on screen, so nothing ever speaks out of context.
+    var pendingSay = null;
+    var gestureHooked = false;
+    function hookFirstGesture() {
+      if (gestureHooked) return;
+      gestureHooked = true;
+      function fire(e) {
+        document.removeEventListener("pointerdown", fire, true);
+        document.removeEventListener("keydown", fire, true);
+        var p = pendingSay;
+        pendingSay = null;
+        if (!p || !p.zone || !enabled()) return;
+        var r = p.zone.getBoundingClientRect();
+        var inView = r.top < window.innerHeight && r.bottom > 0;
+        var inside = e.target && e.target.nodeType === 1 && p.zone.contains(e.target);
+        if (inView && !inside) say(p.id, p.text, p.zone);
+      }
+      document.addEventListener("pointerdown", fire, true);
+      document.addEventListener("keydown", fire, true);
+    }
+
+    function say(id, text, zone) {
       if (!enabled() || (!id && !text) || document.hidden) return;
       stopAudio();
       stopTTS();
@@ -1738,7 +1776,13 @@
         el.src = DIR + id + ".mp3";
         duck(true);
         var p = el.play();
-        if (p && p.catch) p.catch(function () { settle(); });   // blocked before a first tap: stay quiet
+        if (p && p.catch) p.catch(function (err) {
+          settle();        // blocked before a first tap: stay quiet for now
+          if (zone && err && err.name === "NotAllowedError") {
+            pendingSay = { id: id, text: text, zone: zone };
+            hookFirstGesture();
+          }
+        });
         return;
       }
       speakTTS(text);
@@ -1879,9 +1923,8 @@
 
     function playChime(ok) {
       try {
-        var Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        var ctx = new Ctx();
+        var ctx = chimeContext();
+        if (!ctx) return;
         var now = ctx.currentTime;
         var freqs = ok ? [523.25, 659.25, 783.99] : [280, 220];
         freqs.forEach(function (f, i) {
@@ -1932,7 +1975,7 @@
       });
       renderPips();
       narr.preload(["quiz-q" + (idx + 1), "quiz-ok" + (idx + 1), "quiz-bad" + (idx + 1)]);
-      narr.say("quiz-q" + (idx + 1), item.hostName + ". " + item.name + ". " + item.q);
+      narr.say("quiz-q" + (idx + 1), item.hostName + ". " + item.name + ". " + item.q, root);
     }
 
     bins.forEach(function (btn) {
@@ -2074,9 +2117,9 @@
 
     function chime(ok) {
       try {
-        var Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        var ctx = new Ctx(), now = ctx.currentTime;
+        var ctx = chimeContext();
+        if (!ctx) return;
+        var now = ctx.currentTime;
         (ok ? [587.33, 783.99] : [260, 210]).forEach(function (f, i) {
           var o = ctx.createOscillator(), g = ctx.createGain();
           o.type = ok ? "triangle" : "sine";
@@ -2125,7 +2168,7 @@
         warm.push("r" + (rIdx + 1) + "-item" + k + "-msg");
       });
       narr.preload(warm);
-      narr.say("r" + (rIdx + 1) + "-intro", r.title + ". " + r.intro);
+      narr.say("r" + (rIdx + 1) + "-intro", r.title + ". " + r.intro, root);
     }
 
     spots.forEach(function (btn) {
