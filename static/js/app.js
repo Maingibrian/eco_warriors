@@ -19,8 +19,8 @@
   // there is a script guaranteed to un-hide it again.
   document.documentElement.classList.add("js");
 
-  var $ = function (sel) { return document.querySelector(sel); };
-  var $$ = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
+  var $ = function (sel, ctx) { return (ctx || document).querySelector(sel); };
+  var $$ = function (sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); };
 
   // Stats chips can appear more than once on a page (and do in the merged
   // static preview), so they are collected as lists, not single elements.

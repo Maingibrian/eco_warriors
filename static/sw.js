@@ -30,7 +30,7 @@
  */
 "use strict";
 
-var VERSION = "eco-rangers-v25";
+var VERSION = "eco-rangers-v26";
 
 const PRECACHE = [
     "/",
@@ -117,7 +117,7 @@ const PRECACHE = [
     "/img/win-peek-boy.webp",
     "/img/win-peek-girl.webp",
     "/index.html",
-    "/js/app.js?v=12",
+    "/js/app.js?v=13",
     "/js/pwa.js?v=3",
     "/js/tune.js",
     "/login.html",
